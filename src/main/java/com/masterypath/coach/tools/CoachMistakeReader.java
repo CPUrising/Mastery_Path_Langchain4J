@@ -1,6 +1,7 @@
-package com.masterypath.coach;
+package com.masterypath.coach.tools;
+import com.masterypath.coach.CoachText;
 
-import com.masterypath.learning.entity.CoachRun;
+import com.masterypath.coach.domain.CoachRun;
 import com.masterypath.learning.entity.Question;
 import com.masterypath.learning.entity.QuestionAttempt;
 import com.masterypath.learning.repository.QuestionAttemptRepository;

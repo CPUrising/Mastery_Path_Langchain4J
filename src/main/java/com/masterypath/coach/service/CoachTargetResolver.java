@@ -1,4 +1,4 @@
-package com.masterypath.coach;
+package com.masterypath.coach.service;
 
 import com.masterypath.learning.entity.KnowledgePoint;
 import com.masterypath.learning.entity.LearningModule;

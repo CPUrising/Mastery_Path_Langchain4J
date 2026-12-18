@@ -1,4 +1,4 @@
-package com.masterypath.coach;
+package com.masterypath.coach.domain;
 
 public enum CoachStatus {
     RUNNING,

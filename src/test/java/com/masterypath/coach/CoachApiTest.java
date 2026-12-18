@@ -1,5 +1,8 @@
 package com.masterypath.coach;
 
+import com.masterypath.coach.planning.CoachDecision;
+import com.masterypath.coach.planning.CoachPlanner;
+
 import com.masterypath.coach.dto.CoachRunView;
 import com.masterypath.coach.dto.CoachStepView;
 import com.masterypath.learning.dto.AttemptResult;

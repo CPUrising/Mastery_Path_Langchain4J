@@ -1,5 +1,8 @@
 package com.masterypath.coach;
 
+import com.masterypath.coach.planning.CoachDecision;
+import com.masterypath.coach.planning.CoachPlanner;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import dev.langchain4j.model.chat.ChatModel;

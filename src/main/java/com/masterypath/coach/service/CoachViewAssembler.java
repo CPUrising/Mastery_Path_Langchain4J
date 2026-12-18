@@ -1,9 +1,10 @@
-package com.masterypath.coach;
+package com.masterypath.coach.service;
+import com.masterypath.coach.domain.CoachStatus;
 
 import com.masterypath.coach.dto.CoachRunView;
 import com.masterypath.coach.dto.CoachStepView;
 import com.masterypath.learning.dto.QuestionCard;
-import com.masterypath.learning.entity.CoachRun;
+import com.masterypath.coach.domain.CoachRun;
 import com.masterypath.learning.entity.KnowledgePoint;
 import com.masterypath.learning.mapping.QuestionCardMapper;
 import com.masterypath.learning.repository.KnowledgePointRepository;

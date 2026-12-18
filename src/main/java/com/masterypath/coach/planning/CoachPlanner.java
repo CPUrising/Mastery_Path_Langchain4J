@@ -1,4 +1,4 @@
-package com.masterypath.coach;
+package com.masterypath.coach.planning;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 

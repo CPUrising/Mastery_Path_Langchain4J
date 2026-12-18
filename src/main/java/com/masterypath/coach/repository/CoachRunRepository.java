@@ -1,7 +1,7 @@
-package com.masterypath.learning.repository;
+package com.masterypath.coach.repository;
 
-import com.masterypath.coach.CoachStatus;
-import com.masterypath.learning.entity.CoachRun;
+import com.masterypath.coach.domain.CoachStatus;
+import com.masterypath.coach.domain.CoachRun;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

@@ -56,6 +56,7 @@ Browser（单文件 SPA）
 Spring Boot
    ├─ Learning domain：paths / modules / knowledge points / sessions / questions
    ├─ AI services：TutorAssistant（流式对话）、OutlineAssistant（JSON 知识地图）
+   ├─ AgentLoop：可插拔 Action / Planner / 上下文构造 / 生命周期操作
    ├─ Coach：CoachService（run / step 状态机）、CoachPlanner（六种动作决策）、CoachMaterialSearch（RAG）
    ├─ Tools：createQuestion、gradeAnswer
    ├─ Grading：choice / short / open 判分策略
@@ -241,8 +242,17 @@ SSE 事件：`token`（增量文本）、`question`（新题卡）、`done`（�
 
 ```
 src/main/java/com/masterypath/
+├── agent/           # 通用 AgentLoop / Action / Planner 抽象
 ├── chat/            # 导师对话、SSE、答题卡记忆同步
-├── coach/           # AI 学习教练编排、决策、API
+├── coach/           # AI 学习教练
+│   ├── action/      # 可插拔动作：讲解、检索、出题、提示、结束等
+│   ├── api/         # REST 控制器
+│   ├── config/      # AgentLoop 装配
+│   ├── domain/      # CoachRun / CoachStep / 状态与步骤类型
+│   ├── planning/    # 决策模型、上下文构造
+│   ├── repository/  # run / step 持久化
+│   ├── service/     # 编排、视图组装、目标校验
+│   └── tools/       # 资料检索、错题回顾、题目落库
 ├── config/          # LangChain4j、Redis ChatMemoryStore
 ├── learning/
 │   ├── controller/  # REST API

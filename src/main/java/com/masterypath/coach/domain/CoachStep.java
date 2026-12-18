@@ -1,6 +1,6 @@
-package com.masterypath.learning.entity;
+package com.masterypath.coach.domain;
 
-import com.masterypath.coach.CoachStepType;
+import com.masterypath.coach.domain.CoachStepType;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

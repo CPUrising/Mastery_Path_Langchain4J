@@ -1,9 +1,13 @@
-package com.masterypath.coach;
+package com.masterypath.coach.service;
 
-import com.masterypath.learning.entity.CoachRun;
-import com.masterypath.learning.entity.CoachStep;
-import com.masterypath.learning.repository.CoachRunRepository;
-import com.masterypath.learning.repository.CoachStepRepository;
+import com.masterypath.coach.CoachText;
+import com.masterypath.coach.domain.CoachStatus;
+import com.masterypath.coach.domain.CoachStepType;
+
+import com.masterypath.coach.domain.CoachRun;
+import com.masterypath.coach.domain.CoachStep;
+import com.masterypath.coach.repository.CoachRunRepository;
+import com.masterypath.coach.repository.CoachStepRepository;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;

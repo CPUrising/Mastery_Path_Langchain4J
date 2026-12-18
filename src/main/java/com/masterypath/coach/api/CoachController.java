@@ -1,7 +1,8 @@
-package com.masterypath.coach;
+package com.masterypath.coach.api;
 
 import com.masterypath.coach.dto.CoachRunView;
 import com.masterypath.coach.dto.CoachStartRequest;
+import com.masterypath.coach.service.CoachService;
 
 import jakarta.validation.Valid;
 

@@ -1,6 +1,7 @@
-package com.masterypath.coach;
+package com.masterypath.coach.planning;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.masterypath.agent.AgentDecision;
 
 import java.util.List;
 
@@ -12,7 +13,7 @@ public record CoachDecision(
         String query,
         String hint,
         CoachQuestionDraft question,
-        String summary) {
+        String summary) implements AgentDecision {
 
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record CoachQuestionDraft(

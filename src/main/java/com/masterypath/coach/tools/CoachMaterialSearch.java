@@ -1,6 +1,7 @@
-package com.masterypath.coach;
+package com.masterypath.coach.tools;
+import com.masterypath.coach.CoachText;
 
-import com.masterypath.learning.entity.CoachRun;
+import com.masterypath.coach.domain.CoachRun;
 import com.masterypath.learning.rag.KnowledgeDocumentService;
 
 import lombok.RequiredArgsConstructor;
