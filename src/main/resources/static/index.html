@@ -1226,16 +1226,6 @@
     -webkit-box-orient: vertical;
   }
   .chat-close { width: 34px; height: 34px; font-size: 16px; }
-  .chat-messages {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 16px;
-    padding: 18px;
-    background: linear-gradient(180deg, #ffffff, #fbfbfe);
-  }
   .msg { font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: #2a2e48; }
   .msg.user {
     align-self: flex-end;
@@ -1248,18 +1238,6 @@
   }
   .msg.assistant { align-self: flex-start; max-width: 100%; }
   .msg.assistant.thinking { color: var(--muted-text); }
-  .chat-hint {
-    display: flex;
-    align-items: flex-start;
-    gap: 7px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    background: #f4f5fb;
-    color: var(--muted-text);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-  .chat-hint .icon { font-size: 15px; color: #9aa0c0; margin-top: 2px; }
   .chat-composer {
     flex-shrink: 0;
     display: flex;
@@ -1269,28 +1247,11 @@
     border-top: 1px solid var(--border);
     background: var(--surface);
   }
-  .chat-composer textarea { flex: 1; resize: none; height: 42px; border-radius: 13px; padding: 10px 12px; }
+  .chat-composer textarea { flex: 1; min-width: 0; resize: none; height: 42px; border-radius: 13px; padding: 10px 12px; }
   .chat-composer button { height: 42px; padding: 0 16px; border-radius: 11px; }
   .chat-send .icon { font-size: 15px; }
 
   /* ---------- AI coach ---------- */
-  .coach-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    height: 32px;
-    padding: 0 11px;
-    flex-shrink: 0;
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    background: var(--surface);
-    color: #7c3aed;
-    font-size: 15px;
-    transition: background .15s, border-color .15s, color .15s;
-  }
-  .coach-btn:hover { background: #f3edff; border-color: #d8c7ff; color: #6d28d9; }
-  .coach-btn-label { font-size: 12.5px; font-weight: 650; color: #6d28d9; }
   .coach-status {
     display: inline-flex;
     align-items: center;
@@ -1303,6 +1264,7 @@
   }
   .coach-status.running { color: #4f46e5; background: #eef0ff; }
   .coach-status.waiting { color: #1d4ed8; background: #eaf0ff; }
+  .coach-status.review { color: #805610; background: #fff3da; }
   .coach-status.completed { color: #047857; background: #e7f8f0; }
   .coach-status.stopped { color: #92400e; background: #fff4e0; }
   .coach-status.failed { color: #b91c1c; background: #fef2f2; }
@@ -1349,6 +1311,12 @@
     background: linear-gradient(180deg, #ffffff, #fbfbfe);
   }
   .coach-empty { padding: 20px 8px; text-align: center; font-size: 13px; color: var(--muted-text); }
+  .coach-steps, .coach-practice, .coach-messages { display: flex; flex-direction: column; gap: 10px; }
+  .coach-steps:empty, .coach-practice:empty, .coach-messages:empty { display: none; }
+  .coach-messages { gap: 14px; padding: 6px 0; }
+  .coach-practice-history { font-size: 13px; color: var(--muted-text); }
+  .coach-practice-history summary { cursor: pointer; margin-bottom: 6px; }
+  .coach-question-actions { display: flex; flex-wrap: wrap; gap: 8px; }
   .coach-step {
     display: flex;
     gap: 10px;
@@ -1367,10 +1335,6 @@
     font-size: 15px;
   }
   .coach-step.explain .coach-step-icon { background: #fff4e0; color: #b45309; }
-  .coach-step.question .coach-step-icon { background: #eef0ff; color: #4f46e5; }
-  .coach-step.observation .coach-step-icon { background: #e7f8f0; color: #047857; }
-  .coach-step.observation.incorrect .coach-step-icon { background: #fef2f2; color: #b91c1c; }
-  .coach-step.observation.partial .coach-step-icon { background: #fff4e0; color: #b45309; }
   .coach-step.finish .coach-step-icon { background: #f3edff; color: #7c3aed; }
   .coach-step.error .coach-step-icon { background: #fef2f2; color: #b91c1c; }
   .coach-step.material .coach-step-icon { background: #e4f9fd; color: #0891b2; }
@@ -1392,9 +1356,6 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  .coach-step.observation.correct .coach-step-content { color: #047857; }
-  .coach-step.observation.incorrect .coach-step-content { color: #b91c1c; }
-  .coach-step.observation.partial .coach-step-content { color: #92400e; }
   .coach-step.error .coach-step-content { color: #b91c1c; }
   .coach-step.mistake .coach-step-content { color: #92400e; }
   .coach-step.hint .coach-step-content { color: #92400e; }
@@ -1546,8 +1507,6 @@
     .mastery-bar { flex-basis: 110px; }
     .section-note { display: none; }
     .create-card { padding: 20px; }
-    .coach-btn { padding: 0 9px; }
-    .coach-btn-label { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .chat-stack, .chat-card, .mastery-fill, .path-card, .new-path, button.primary { transition: none !important; }
@@ -1862,8 +1821,9 @@
   </div>
 </dialog>
 
+<script src="/coach-learning.js"></script>
 <script>
-  const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], coachRunId: null, coachElement: null, outlineDraft: null };
+  const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], outlineDraft: null };
   const $ = (id) => document.getElementById(id);
 
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1887,8 +1847,9 @@
     ERROR: "alert"
   };
   const COACH_STATUS_LABEL = {
-    RUNNING: "思考中",
+    RUNNING: "准备练习",
     WAITING_ANSWER: "等待作答",
+    WAITING_REVIEW: "已判分",
     COMPLETED: "已完成",
     STOPPED: "已停止",
     FAILED: "出错"
@@ -1896,6 +1857,7 @@
   const COACH_STATUS_CLASS = {
     RUNNING: "running",
     WAITING_ANSWER: "waiting",
+    WAITING_REVIEW: "review",
     COMPLETED: "completed",
     STOPPED: "stopped",
     FAILED: "failed"
@@ -2396,20 +2358,12 @@
         row.appendChild(info);
 
         const review = status === "mastered" || due;
-        const coach = el("button", "coach-btn");
+        const coach = el("button", `learn-btn${review ? " review" : ""}`);
         coach.type = "button";
-        coach.title = "AI 教练";
-        coach.setAttribute("aria-label", "AI 教练");
-        coach.appendChild(iconEl("bot"));
-        coach.appendChild(el("span", "coach-btn-label", "教练"));
-        coach.addEventListener("click", () => startCoach(point));
+        coach.append(iconEl(review ? "rotate" : "bot"),
+          document.createTextNode(review ? "教练复习" : "教练学习"));
+        coach.addEventListener("click", () => startCoach(point.id));
         row.appendChild(coach);
-        const learn = el("button", `learn-btn${review ? " review" : ""}`);
-        learn.type = "button";
-        learn.appendChild(iconEl(review ? "rotate" : "play"));
-        learn.appendChild(document.createTextNode(review ? "复习" : "学习"));
-        learn.addEventListener("click", () => startLearning(point, module.title));
-        row.appendChild(learn);
         card.appendChild(row);
       }
       modules.appendChild(card);
@@ -2436,14 +2390,8 @@
       const button = el("button", "learn-btn review");
       button.type = "button";
       button.appendChild(iconEl("rotate"));
-      button.appendChild(document.createTextNode("复习"));
-      button.addEventListener("click", () => startLearning({
-        id: target.knowledgePointId,
-        title: target.title,
-        type: target.type,
-        mastery: target.mastery,
-        mastered: target.mastered
-      }, target.moduleTitle));
+      button.appendChild(document.createTextNode("教练复习"));
+      button.addEventListener("click", () => startCoach(target.knowledgePointId));
       row.appendChild(button);
       list.appendChild(row);
     }
@@ -2718,241 +2666,11 @@
     }
   }
 
-  async function startLearning(point, moduleTitle) {
-    if (!state.pathId) return;
-    const existing = state.cards.get(point.id);
-    if (existing) {
-      bringToFront(existing);
-      return;
-    }
-    try {
-      const session = await api(`/api/paths/${state.pathId}/sessions`, {
-        method: "POST",
-        body: JSON.stringify({ mode: "study", knowledge_point_id: point.id })
-      });
-      const card = createChatCard(point, moduleTitle, session);
-      state.cards.set(point.id, card);
-      $("chat-stack").appendChild(card.element);
-      $("path-body").classList.add("chat-open");
-      restack();
-      loadConversation(card);
-    } catch (error) {
-      toast(`开始学习失败：${error.message}`);
-    }
-  }
-
-  function createChatCard(point, moduleTitle, session) {
-    const element = el("article", "chat-card");
-    const head = el("header", "chat-head");
-
-    const avatar = el("div", "chat-avatar");
-    avatar.appendChild(iconEl("bot"));
-    head.appendChild(avatar);
-
-    const titleWrap = el("div", "chat-title-wrap");
-    titleWrap.appendChild(el("div", "chat-eyebrow", moduleTitle));
-    titleWrap.appendChild(el("h2", "chat-title", point.title));
-    head.appendChild(titleWrap);
-
-    const close = iconButton("icon-btn chat-close", "x", "关闭");
-    head.appendChild(close);
-
-    const messages = el("div", "chat-messages");
-    const hint = el("div", "chat-hint");
-    hint.appendChild(iconEl("message"));
-    hint.appendChild(document.createTextNode(
-      "可以直接说「开始讲解」，或问一个关于这个知识点的问题。"));
-    messages.appendChild(hint);
-
-    const form = el("form", "chat-composer");
-    const textarea = el("textarea");
-    textarea.placeholder = "问导师一个问题…";
-    textarea.rows = 1;
-    const send = el("button", "primary chat-send");
-    send.type = "submit";
-    send.appendChild(iconEl("send"));
-    send.appendChild(document.createTextNode("发送"));
-    form.appendChild(textarea);
-    form.appendChild(send);
-
-    element.appendChild(head);
-    element.appendChild(messages);
-    element.appendChild(form);
-
-    const card = {
-      point,
-      moduleTitle,
-      sessionId: session.id,
-      element,
-      messages,
-      hint,
-      textarea,
-      send,
-      sending: false
-    };
-    close.addEventListener("click", () => closeCard(card));
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      sendMessage(card);
-    });
-    textarea.addEventListener("keydown", (event) => {
-      if (event.key === "Enter" && !event.shiftKey
-          && !event.isComposing && event.keyCode !== 229) {
-        event.preventDefault();
-        if (!card.sending) form.requestSubmit();
-      }
-    });
-    return card;
-  }
-
-  async function startCoach(point) {
-    if (!state.pathId) return;
-    closeCoachCard();
-    showSpinner("AI 教练正在规划…");
-    try {
-      const run = await api("/api/coach/runs", {
-        method: "POST",
-        body: JSON.stringify({ pathId: state.pathId, knowledgePointId: point.id })
-      });
-      renderCoach(run);
-    } catch (error) {
-      toast(`启动教练失败：${error.message}`);
-    } finally {
-      hideSpinner();
-    }
-  }
-
-  async function advanceCoach(runId) {
-    showSpinner("AI 教练正在思考…");
-    try {
-      const run = await api(`/api/coach/runs/${runId}/advance`, { method: "POST" });
-      renderCoach(run);
-      refreshPath().catch(() => {});
-    } catch (error) {
-      toast(`教练推进失败：${error.message}`);
-    } finally {
-      hideSpinner();
-    }
-  }
-
-  async function stopCoach(runId) {
-    try {
-      const run = await api(`/api/coach/runs/${runId}/stop`, { method: "POST" });
-      renderCoach(run);
-    } catch (error) {
-      toast(`停止教练失败：${error.message}`);
-    }
-  }
-
-  function closeCoachCard() {
-    if (state.coachElement) {
-      state.coachElement.remove();
-      state.coachElement = null;
-    }
-    state.coachRunId = null;
-    if (state.cards.size === 0) {
-      $("path-body").classList.remove("chat-open");
-    }
-    restack();
-  }
-
-  function renderCoach(run) {
-    closeCoachCard();
-    const element = el("article", "chat-card coach-card");
-
-    const head = el("header", "chat-head");
-    const avatar = el("div", "chat-avatar");
-    avatar.appendChild(iconEl("bot"));
-    head.appendChild(avatar);
-
-    const titleWrap = el("div", "chat-title-wrap");
-    const eyebrow = el("div", "chat-eyebrow");
-    eyebrow.appendChild(document.createTextNode("AI 学习教练 · "));
-    const status = run.status || "RUNNING";
-    eyebrow.appendChild(el("span", `coach-status ${COACH_STATUS_CLASS[status] || "running"}`,
-      COACH_STATUS_LABEL[status] || status));
-    titleWrap.appendChild(eyebrow);
-    titleWrap.appendChild(el("h2", "chat-title", run.knowledgePointTitle || "学习教练"));
-    head.appendChild(titleWrap);
-
-    const close = iconButton("icon-btn chat-close", "x", "关闭");
-    close.addEventListener("click", closeCoachCard);
-    head.appendChild(close);
-    element.appendChild(head);
-
-    const progress = el("div", "coach-progress");
-    const goal = el("div", "coach-goal");
-    goal.appendChild(el("span", "",
-      `目标：掌握度 ≥ ${Math.round((run.masteryTarget || 0.8) * 100)}%`));
-    goal.appendChild(el("span", "", `${Math.round((run.masteryCurrent || 0) * 100)}%`));
-    progress.appendChild(goal);
-    const bar = el("div", "coach-bar");
-    const fill = el("div", "coach-bar-fill");
-    fill.style.width = `${Math.min(100, Math.round((run.masteryCurrent || 0) * 100))}%`;
-    bar.appendChild(fill);
-    progress.appendChild(bar);
-    const meta = el("div", "coach-meta");
-    meta.appendChild(el("span", "", `步数 ${run.stepCount || 0}/${run.maxSteps || 12}`));
-    meta.appendChild(el("span", "",
-      (run.consecutiveFailures || 0) > 0
-        ? `连续未答对 ${run.consecutiveFailures} 次`
-        : (run.stopReason || "")));
-    progress.appendChild(meta);
-    element.appendChild(progress);
-
-    const timeline = el("div", "coach-timeline");
-    if (!run.steps || run.steps.length === 0) {
-      timeline.appendChild(el("div", "coach-empty", "教练正在准备第一步…"));
-    } else {
-      for (const step of run.steps) {
-        timeline.appendChild(renderCoachStep(step));
-      }
-    }
-    if (run.pendingQuestion) {
-      timeline.appendChild(renderCoachQuestion(run, run.pendingQuestion));
-    }
-    element.appendChild(timeline);
-
-    const actions = el("div", "coach-actions");
-    if (status === "WAITING_ANSWER" || status === "RUNNING") {
-      const stop = el("button", "secondary", "停止教练");
-      stop.type = "button";
-      stop.addEventListener("click", () => stopCoach(run.id));
-      actions.appendChild(stop);
-    }
-    if (status === "RUNNING") {
-      const next = el("button", "primary", "继续");
-      next.type = "button";
-      next.addEventListener("click", () => advanceCoach(run.id));
-      actions.appendChild(next);
-    }
-    if (status === "COMPLETED" || status === "STOPPED" || status === "FAILED") {
-      const done = el("button", "primary", "完成");
-      done.type = "button";
-      done.addEventListener("click", closeCoachCard);
-      actions.appendChild(done);
-    }
-    if (actions.children.length > 0) {
-      element.appendChild(actions);
-    }
-
-    state.coachElement = element;
-    state.coachRunId = run.id;
-    $("chat-stack").appendChild(element);
-    $("path-body").classList.add("chat-open");
-    restack();
-    timeline.scrollTop = timeline.scrollHeight;
-  }
-
   function renderCoachStep(step) {
     const type = (step.type || "").toLowerCase();
     const box = el("div", `coach-step ${type} ${step.tone || ""}`);
     const iconWrap = el("div", "coach-step-icon");
-    let icon = COACH_STEP_ICONS[step.type] || "sparkles";
-    if (step.type === "OBSERVATION" && step.tone === "incorrect") {
-      icon = "alert";
-    }
-    iconWrap.appendChild(iconEl(icon));
+    iconWrap.appendChild(iconEl(COACH_STEP_ICONS[step.type] || "sparkles"));
     box.appendChild(iconWrap);
     const body = el("div", "coach-step-body");
     body.appendChild(el("div", "coach-step-title", step.title || step.type || ""));
@@ -2963,73 +2681,8 @@
     return box;
   }
 
-  function renderCoachQuestion(run, question) {
-    const box = el("div", "question-card coach-question");
-    const heading = el("h3");
-    heading.appendChild(iconEl("sparkles"));
-    heading.appendChild(document.createTextNode("小测验"));
-    box.appendChild(heading);
-    box.appendChild(el("div", "prompt", question.prompt));
-
-    let getAnswer;
-    if (question.type === "choice" && question.options.length > 0) {
-      const name = `coach-q-${question.id}`;
-      for (const option of question.options) {
-        const row = el("label", "option");
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = name;
-        radio.value = option.label;
-        row.appendChild(radio);
-        row.appendChild(el("span", "", `${option.label}. ${option.body}`));
-        box.appendChild(row);
-      }
-      getAnswer = () => {
-        const checked = box.querySelector(`input[name="${name}"]:checked`);
-        return checked ? checked.value : "";
-      };
-    } else {
-      const input = el("input", "answer-input");
-      input.placeholder = "输入你的答案";
-      box.appendChild(input);
-      getAnswer = () => input.value.trim();
-    }
-
-    const submit = el("button", "primary");
-    submit.type = "button";
-    submit.appendChild(iconEl("check-circle"));
-    submit.appendChild(document.createTextNode("提交答案"));
-    const resultBox = el("div", "question-result");
-    submit.addEventListener("click", async () => {
-      const answer = getAnswer();
-      if (!answer) return;
-      submit.disabled = true;
-      try {
-        const result = await api(
-          `/api/sessions/${run.sessionId}/questions/${question.id}/attempts`, {
-            method: "POST",
-            body: JSON.stringify({ answer })
-          });
-        resultBox.className = `question-result ${result.result}`;
-        resultBox.textContent =
-          `判分：${result.result}（掌握度 ${Math.round(result.masteryAfter * 100)}%）`
-          + (result.explanation ? `\n${result.explanation}` : "");
-        renderMath(resultBox);
-        await advanceCoach(run.id);
-      } catch (error) {
-        resultBox.className = "question-result ungraded";
-        resultBox.textContent = `提交失败：${error.message}`;
-        submit.disabled = false;
-      }
-    });
-    box.appendChild(submit);
-    box.appendChild(resultBox);
-    renderMath(box);
-    return box;
-  }
-
   function closeCard(card) {
-    state.cards.delete(card.point.id);
+    state.cards.delete(card.run.knowledgePointId);
     card.element.remove();
     if (state.cards.size === 0) {
       $("path-body").classList.remove("chat-open");
@@ -3042,18 +2695,8 @@
       card.element.remove();
     }
     state.cards.clear();
-    if (state.coachElement) {
-      state.coachElement.remove();
-      state.coachElement = null;
-    }
-    state.coachRunId = null;
     hideOutlineDraft(false);
     $("path-body").classList.remove("chat-open");
-  }
-
-  function bringToFront(card) {
-    $("chat-stack").appendChild(card.element);
-    restack();
   }
 
   function restack() {
@@ -3070,206 +2713,11 @@
     });
   }
 
-  function appendMessage(card, role, text) {
-    const message = el("div", `msg ${role}`, text);
-    card.messages.appendChild(message);
-    card.messages.scrollTop = card.messages.scrollHeight;
-    return message;
-  }
-
-  async function sendMessage(card) {
-    const text = card.textarea.value.trim();
-    if (!text || card.sending) return;
-    card.sending = true;
-    card.send.disabled = true;
-    card.textarea.value = "";
-    if (card.hint) {
-      card.hint.remove();
-      card.hint = null;
-    }
-    const userMessage = appendMessage(card, "user", text);
-    renderMath(userMessage);
-    const assistant = appendMessage(card, "assistant thinking", "思考中…");
-
-    try {
-      const response = await fetch(`/api/chat/sessions/${card.sessionId}/turns`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text })
-      });
-      if (!response.ok) {
-        throw new Error(await response.text() || `HTTP ${response.status}`);
-      }
-
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = "";
-      let answer = "";
-      assistant.classList.remove("thinking");
-      assistant.textContent = "";
-
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const frames = buffer.split("\n\n");
-        buffer = frames.pop();
-        for (const frame of frames) {
-          let name = "message";
-          let data = "";
-          for (const line of frame.split("\n")) {
-            if (line.startsWith("event:")) name = line.slice(6).trim();
-            else if (line.startsWith("data:")) data += (data ? "\n" : "") + line.slice(5).trimStart();
-          }
-          if (name === "token") {
-            answer += data;
-            assistant.textContent = answer;
-            card.messages.scrollTop = card.messages.scrollHeight;
-          } else if (name === "question") {
-            try {
-              renderQuestion(card, JSON.parse(data));
-            } catch (ignored) {
-            }
-          } else if (name === "done") {
-            answer = data;
-            assistant.textContent = answer;
-            renderMath(assistant);
-          }
-        }
-      }
-      if (answer) {
-        renderMath(assistant);
-      }
-    } catch (error) {
-      assistant.classList.remove("thinking");
-      assistant.textContent = `出错了：${error.message}`;
-      toast(`对话失败：${error.message}`);
-    } finally {
-      card.sending = false;
-      card.send.disabled = false;
-      card.textarea.focus();
-      refreshPath().catch(() => {});
-    }
-  }
-
-  function renderQuestion(card, question, attempt) {
-    if (card.hint) {
-      card.hint.remove();
-      card.hint = null;
-    }
-    const box = el("div", "question-card");
-    const heading = el("h3");
-    heading.appendChild(iconEl("sparkles"));
-    heading.appendChild(document.createTextNode("小测验"));
-    box.appendChild(heading);
-    box.appendChild(el("div", "prompt", question.prompt));
-
-    if (attempt) {
-      for (const option of question.options) {
-        const selected = option.label === attempt.answer;
-        const row = el("div", "option static" + (selected ? " selected" : ""),
-          `${option.label}. ${option.body}`);
-        box.appendChild(row);
-      }
-      box.appendChild(el("div", "question-answer", `你的答案：${attempt.answer}`));
-      const resultBox = el("div", `question-result ${attempt.result}`,
-        `判分：${attempt.result}`
-        + (attempt.explanation ? `\n${attempt.explanation}` : ""));
-      box.appendChild(resultBox);
-      card.messages.appendChild(box);
-      renderMath(box);
-      card.messages.scrollTop = card.messages.scrollHeight;
-      return;
-    }
-
-    let getAnswer;
-    if (question.type === "choice" && question.options.length > 0) {
-      const name = `q-${question.id}`;
-      for (const option of question.options) {
-        const row = el("label", "option");
-        const radio = document.createElement("input");
-        radio.type = "radio";
-        radio.name = name;
-        radio.value = option.label;
-        row.appendChild(radio);
-        row.appendChild(el("span", "", `${option.label}. ${option.body}`));
-        box.appendChild(row);
-      }
-      getAnswer = () => {
-        const checked = box.querySelector(`input[name="${name}"]:checked`);
-        return checked ? checked.value : "";
-      };
-    } else {
-      const input = el("input", "answer-input");
-      input.placeholder = "输入你的答案";
-      box.appendChild(input);
-      getAnswer = () => input.value.trim();
-    }
-
-    const submit = el("button", "primary");
-    submit.type = "button";
-    submit.appendChild(iconEl("check-circle"));
-    submit.appendChild(document.createTextNode("提交答案"));
-    const resultBox = el("div", "question-result");
-    submit.addEventListener("click", async () => {
-      const answer = getAnswer();
-      if (!answer) return;
-      submit.disabled = true;
-      try {
-        const result = await api(
-          `/api/sessions/${card.sessionId}/questions/${question.id}/attempts`, {
-            method: "POST",
-            body: JSON.stringify({ answer })
-          });
-        resultBox.className = `question-result ${result.result}`;
-        resultBox.textContent =
-          `判分：${result.result}（掌握度 ${Math.round(result.masteryAfter * 100)}%）`
-          + (result.explanation ? `\n${result.explanation}` : "");
-        renderMath(resultBox);
-        await refreshPath();
-      } catch (error) {
-        resultBox.className = "question-result ungraded";
-        resultBox.textContent = `提交失败：${error.message}`;
-        submit.disabled = false;
-      }
-    });
-    box.appendChild(submit);
-    box.appendChild(resultBox);
-    card.messages.appendChild(box);
-    renderMath(box);
-    card.messages.scrollTop = card.messages.scrollHeight;
-  }
-
-  async function loadConversation(card) {
-    try {
-      const messages = await api(`/api/sessions/${card.sessionId}/messages`);
-      if (messages.length > 0 && card.hint) {
-        card.hint.remove();
-        card.hint = null;
-      }
-      for (const message of messages) {
-        if (message.role !== "user" && message.role !== "assistant") continue;
-        const node = appendMessage(card, message.role, message.content);
-        renderMath(node);
-      }
-    } catch (ignored) {
-    }
-    await loadQuestionHistory(card);
-  }
-
-  async function loadQuestionHistory(card) {
-    try {
-      const questions = await api(`/api/sessions/${card.sessionId}/questions`);
-      for (const question of questions) {
-        renderQuestion(card, question, question.attempt);
-      }
-    } catch (ignored) {
-    }
-  }
-
   async function refreshPath() {
-    if (!state.pathId) return;
-    const path = await api(`/api/paths/${state.pathId}`);
+    const pathId = state.pathId;
+    if (!pathId) return;
+    const path = await api(`/api/paths/${pathId}`);
+    if (state.pathId !== pathId) return;
     state.path = path;
     renderMap(path);
     await loadReview();
@@ -3465,7 +2913,7 @@
       for (const module of state.path.modules) {
         const point = module.knowledgePoints.find((item) => item.id === pointId);
         if (point) {
-          await startLearning(point, module.title);
+          await startCoach(point.id);
           opened = true;
           break;
         }

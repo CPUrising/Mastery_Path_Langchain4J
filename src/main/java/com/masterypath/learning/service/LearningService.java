@@ -17,7 +17,6 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 import com.masterypath.learning.dto.*;
@@ -177,8 +176,9 @@ public class LearningService {
 
     /** 持久化完整聊天记录；模型上下文由 Redis ChatMemoryStore 单独维护。 */
     @Transactional
-    public void recordMessage(String sessionId, String role, String content) {
-        messageRepository.save(ChatMessage.of(sessionId, role, content));
+    public void recordConversationTurn(String sessionId, String question, String reply) {
+        messageRepository.save(ChatMessage.of(sessionId, "user", question));
+        messageRepository.save(ChatMessage.of(sessionId, "assistant", reply));
     }
 
     /** 给导师的运行时上下文：路径、当前模块、当前知识点与掌握度。 */
@@ -246,38 +246,30 @@ public class LearningService {
                                    String prompt, String optionsJson, String expectedAnswer,
                                    String explanation) {
         LearningSession session = requireSession(sessionId);
-        String normalizedType = type == null ? "" : type.strip().toLowerCase(Locale.ROOT);
-        if (!Set.of("choice", "short", "open").contains(normalizedType)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "type must be one of: choice, short, open");
+        QuestionDraft draft;
+        try {
+            draft = new QuestionDraft(type, prompt, questionCardMapper.options(optionsJson), expectedAnswer, explanation);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, e.getMessage(), e);
         }
-        if (prompt == null || prompt.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "prompt is required");
-        }
-        if (expectedAnswer == null || expectedAnswer.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "expected_answer is required");
-        }
-        if ("choice".equals(normalizedType) && (optionsJson == null || optionsJson.isBlank())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    "choice questions need options_json");
-        }
-        if ("choice".equals(normalizedType)) {
-            boolean labelExists = questionCardMapper.options(optionsJson).stream()
-                    .anyMatch(option -> option.label().equalsIgnoreCase(expectedAnswer.strip()));
-            if (!labelExists) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                        "expected_answer must be one of the option labels");
-            }
-        }
+        return saveQuestion(session, draft);
+    }
+
+    @Transactional
+    public Question createQuestion(String sessionId, QuestionDraft draft) {
+        return saveQuestion(requireSession(sessionId), draft);
+    }
+
+    private Question saveQuestion(LearningSession session, QuestionDraft draft) {
         String resolvedKnowledgePointId = validateKnowledgePoint(
                 session.getPathId(), session.getKnowledgePointId());
         if (resolvedKnowledgePointId == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     "question needs a knowledge point; start a session from a knowledge point");
         }
-        return questionRepository.save(Question.create(session.getPathId(), sessionId,
-                resolvedKnowledgePointId, normalizedType, prompt, optionsJson,
-                expectedAnswer, explanation));
+        return questionRepository.save(Question.create(session.getPathId(), session.getId(),
+                resolvedKnowledgePointId, draft.type(), draft.prompt(), questionCardMapper.optionsJson(draft.options()),
+                draft.expectedAnswer(), draft.explanation()));
     }
 
     @Transactional(readOnly = true)

@@ -5,11 +5,13 @@ import com.masterypath.coach.domain.CoachRun;
 import com.masterypath.coach.domain.CoachStep;
 import com.masterypath.coach.service.CoachRunStore;
 import com.masterypath.learning.entity.KnowledgePoint;
+import com.masterypath.learning.entity.ChatMessage;
 import com.masterypath.learning.entity.LearningModule;
 import com.masterypath.learning.entity.LearningPath;
 import com.masterypath.learning.entity.Question;
 import com.masterypath.learning.entity.QuestionAttempt;
 import com.masterypath.learning.repository.LearningModuleRepository;
+import com.masterypath.learning.repository.ChatMessageRepository;
 import com.masterypath.learning.repository.LearningPathRepository;
 import com.masterypath.learning.repository.QuestionAttemptRepository;
 import com.masterypath.learning.repository.QuestionRepository;
@@ -33,6 +35,7 @@ public class CoachContextBuilder {
     private final LearningModuleRepository moduleRepository;
     private final QuestionRepository questionRepository;
     private final QuestionAttemptRepository attemptRepository;
+    private final ChatMessageRepository messages;
     private final CoachRunStore runStore;
 
     public String build(CoachRun run, KnowledgePoint point) {
@@ -53,6 +56,7 @@ public class CoachContextBuilder {
         // 进度与失败次数
         sb.append("当前掌握度：").append(CoachText.pct(point.getMastery()))
                 .append("%；目标：").append(CoachText.pct(run.getMasteryTarget())).append("%\n");
+        sb.append("本轮模式：").append(run.isReview() ? "复习，需要通过作答验证" : "学习").append("\n");
         sb.append("已用步数：").append(run.getStepCount())
                 .append("/").append(run.getMaxSteps()).append("\n");
         sb.append("连续未答对：").append(run.getConsecutiveFailures()).append(" 次\n");
@@ -91,6 +95,33 @@ public class CoachContextBuilder {
             sb.append("- ").append(step.getType()).append("：")
                     .append(CoachText.truncate(step.getContent(), limit)).append("\n");
         }
+        List<ChatMessage> feedback = messages.findTop4BySessionIdAndRoleOrderByIdDesc(run.getSessionId(), "user");
+        if (!feedback.isEmpty()) {
+            sb.append("学习者最近的提问与意见：\n");
+            for (ChatMessage message : feedback.reversed()) {
+                sb.append("- ").append(CoachText.truncate(message.getContent(), 500)).append("\n");
+            }
+        }
         return sb.toString();
+    }
+
+    public String conversation(CoachRun run, KnowledgePoint point) {
+        StringBuilder context = new StringBuilder(build(run, point));
+        Question pending = run.getPendingQuestionId() == null ? null
+                : questionRepository.findById(run.getPendingQuestionId()).orElse(null);
+        if (pending != null) {
+            context.append("\n当前题目：").append(CoachText.truncate(pending.getPrompt(), 1200))
+                    .append("\n选项：").append(CoachText.truncate(pending.getOptionsJson(), 1200)).append("\n");
+        }
+        attemptRepository.findLatestInSession(run.getSessionId()).ifPresent(attempt ->
+                questionRepository.findById(attempt.getQuestionId()).ifPresent(question -> context
+                        .append("\n最近已判分的题目：").append(CoachText.truncate(question.getPrompt(), 1200))
+                        .append("\n选项：").append(CoachText.truncate(question.getOptionsJson(), 1200))
+                        .append("\n学习者的答案：").append(CoachText.truncate(attempt.getAnswer(), 800))
+                        .append("\n判分：").append(attempt.getResult())
+                        .append("\n参考答案：").append(CoachText.truncate(question.getExpectedAnswer(), 800))
+                        .append("\n题目解析：").append(CoachText.truncate(question.getExplanation(), 1200))
+                        .append("\n")));
+        return context.toString();
     }
 }

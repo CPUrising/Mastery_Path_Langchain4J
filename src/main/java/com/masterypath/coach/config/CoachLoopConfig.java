@@ -79,7 +79,7 @@ public class CoachLoopConfig {
                     runStore.fail(run, "知识点已不存在。");
                     return true;
                 }
-                if (point.getMastery() >= run.getMasteryTarget()) {
+                if (!run.isReview() && point.getMastery() >= run.getMasteryTarget()) {
                     runStore.complete(run,
                             "已达到掌握目标（" + CoachText.pct(point.getMastery()) + "%）。");
                     return true;

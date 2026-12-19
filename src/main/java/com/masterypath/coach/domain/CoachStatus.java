@@ -3,6 +3,7 @@ package com.masterypath.coach.domain;
 public enum CoachStatus {
     RUNNING,
     WAITING_ANSWER,
+    WAITING_REVIEW,
     COMPLETED,
     STOPPED,
     FAILED;

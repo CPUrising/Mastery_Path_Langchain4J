@@ -9,12 +9,9 @@ MasteryPath 是一个基于 **Spring Boot + LangChain4j** 的学习系统。它�
 - **AI 知识地图**：先通过澄清问题卡了解基础与偏好，生成草稿后支持对话式修改，确认后再写入模块和可检验知识点。
 - **掌握式学习**：每个知识点维护掌握度；答对 +0.2、答错 -0.1，达到 0.8 视为掌握。
 - **复习排期**：SM-2 风格；答对按 1 天 → 6 天 → 间隔 × 难度系数推进，答错 10 分钟后快速复习，难度系数下限 1.3。
-- **AI 导师对话**：SSE 流式输出；按 session 维护上下文，自动注入当前路径、模块、知识点和掌握度。
-- **AI 学习教练**：按「观察 → 决策 → 执行 → 记录」循环，支持讲解、出题、资料检索、错题回顾、渐进提示，直到掌握或触发停止条件。
-- **题卡**：导师通过工具出选择题 / 简答题 / 开放题；选择题和简答题确定性判分，结果实时更新掌握度。
-- **答题卡与导师记忆同步**：在题卡上作答后，作答事件会写入导师的对话记忆，模型下一轮不会误以为你还没作答。
+- **AI 学习教练**：每个知识点有一个入口，结合讲解、出题、资料检索、错题回顾和随时可用的流式对话。选择题和简答题由系统判分并更新掌握度。
 - **资料库 RAG**：上传 Markdown / TXT / 文本型 PDF，切块、向量化写入 Milvus；对话时按关联资料库检索并注入引用。
-- **单文件前端**：`src/main/resources/static/index.html`，无需 Node 构建。
+- **静态前端**：由应用直接提供 HTML、CSS 和 JavaScript。
 
 ## AI 学习教练（Phase 2）
 
@@ -29,10 +26,12 @@ MasteryPath 是一个基于 **Spring Boot + LangChain4j** 的学习系统。它�
 - **资料检索**：`SEARCH` 复用现有 RAG，按路径关联的资料库检索，结果写入时间线，供下一轮讲解或出题引用。
 - **错题回顾**：`REVIEW_MISTAKES` 取最近非 correct 的作答，帮助模型针对错因讲解。
 - **渐进提示**：`HINT` 只给方向，不直接泄露答案。
-- **暂停恢复**：出题后 run 进入 `WAITING_ANSWER`；答题卡提交后调用 `advance`，把作答作为观察结果继续下一轮。
+- **暂停恢复**：出题后进入 `WAITING_ANSWER`，交卷并判分后进入 `WAITING_REVIEW`。点击「继续练习」才把作答结果交给下一轮决策。
+- **随时提问**：开始练习前、等待作答、判分后和练习结束后都可提问。教练能结合当前题目和最近一次判分讲解。
+- **按意见换题**：作答前可以直接发送「这道题太抽象，换一道有具体数字的题」。教练调用 `replaceQuestion` 工具后，新题会显示在对话下方，原题作废且不计分。也可以点「换一道题」。两种方式共用同一条出题流程。
 - **硬限制**：最多 12 步、连续 3 次未答对停止、达到掌握目标自动结束。
 - **可观测**：每次运行和每一步都落库（`coach_run` / `coach_step`），前端以时间线展示。
-- **隔离**：教练使用独立的 `coach` session，与自由对话的 `study` session 分开。
+- **会话**：教练流程、题卡和对话共用一个 `coach` session。同一知识点再次打开时恢复上次运行。
 
 当前是 Phase 2：单知识点、非 token 级流式讲解、未接入难度分级和多 Agent；已支持资料检索、错题回顾和渐进提示。
 
@@ -183,10 +182,13 @@ docker compose up -d --build
 | POST | `/api/outline-drafts/{id}/confirm` | 确认草稿并写入学习路径 |
 | GET | `/api/paths/{id}/review` | 待复习知识点 |
 | POST | `/api/paths/{id}/sessions` | 创建 / 复用学习会话 |
-| POST | `/api/chat/sessions/{id}/turns` | 导师对话（SSE） |
+| POST | `/api/chat/sessions/{id}/turns` | 教练对话（SSE） |
 | POST | `/api/coach/runs` | 启动 / 恢复单知识点教练 |
+| GET | `/api/coach/runs/latest` | 按路径和知识点查询上次运行 |
 | GET | `/api/coach/runs/{id}` | 教练运行详情与步骤 |
-| POST | `/api/coach/runs/{id}/advance` | 作答后推进教练 |
+| POST | `/api/coach/runs/{id}/questions/{qid}/attempts` | 交卷并停留在判分结果 |
+| POST | `/api/coach/runs/{id}/questions/{qid}/replace` | 按用户意见更换未作答的题 |
+| POST | `/api/coach/runs/{id}/advance` | 推进教练 |
 | POST | `/api/coach/runs/{id}/stop` | 停止教练 |
 | GET | `/api/sessions/{id}/messages` | 聊天记录 |
 | GET | `/api/sessions/{id}/questions` | 题卡历史（含作答） |

@@ -1,6 +1,7 @@
 package com.masterypath.coach.dto;
 
 import com.masterypath.learning.dto.QuestionCard;
+import com.masterypath.learning.dto.QuestionHistoryView.AttemptView;
 
 import java.util.List;
 
@@ -20,5 +21,6 @@ public record CoachRunView(
         int consecutiveFailures,
         String stopReason,
         QuestionCard pendingQuestion,
+        AttemptView pendingAttempt,
         List<CoachStepView> steps) {
 }

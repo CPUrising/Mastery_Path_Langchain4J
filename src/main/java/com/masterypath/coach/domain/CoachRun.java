@@ -67,6 +67,10 @@ public class CoachRun {
     @Column(nullable = false)
     private String updatedAt;
 
+    public boolean isReview() {
+        return masteryStart >= masteryTarget;
+    }
+
     public static CoachRun create(String pathId, String knowledgePointId, String sessionId,
                                   String goal, double masteryStart, double masteryTarget,
                                   int maxSteps) {

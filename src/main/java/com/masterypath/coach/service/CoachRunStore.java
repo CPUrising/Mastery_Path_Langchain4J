@@ -27,7 +27,7 @@ import java.util.Optional;
 public class CoachRunStore {
 
     private static final List<CoachStatus> ACTIVE_STATUSES =
-            List.of(CoachStatus.RUNNING, CoachStatus.WAITING_ANSWER);
+            List.of(CoachStatus.RUNNING, CoachStatus.WAITING_ANSWER, CoachStatus.WAITING_REVIEW);
 
     private final CoachRunRepository runRepository;
     private final CoachStepRepository stepRepository;
@@ -36,6 +36,15 @@ public class CoachRunStore {
     public Optional<CoachRun> findActive(String pathId, String knowledgePointId) {
         return runRepository.findFirstByPathIdAndKnowledgePointIdAndStatusInOrderByCreatedAtDesc(
                 pathId, knowledgePointId, ACTIVE_STATUSES);
+    }
+
+    public Optional<CoachRun> findLatest(String pathId, String knowledgePointId) {
+        return runRepository.findFirstByPathIdAndKnowledgePointIdOrderByCreatedAtDescIdDesc(
+                pathId, knowledgePointId);
+    }
+
+    public Optional<CoachRun> findBySession(String sessionId) {
+        return runRepository.findFirstBySessionIdOrderByCreatedAtDescIdDesc(sessionId);
     }
 
     public CoachRun require(String runId) {

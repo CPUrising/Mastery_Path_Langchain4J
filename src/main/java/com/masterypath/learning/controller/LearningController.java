@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 import com.masterypath.chat.TutorMemoryNotifier;
+import com.masterypath.coach.service.CoachService;
 import com.masterypath.learning.dto.*;
 import com.masterypath.learning.outline.OutlineService;
 import com.masterypath.learning.service.LearningService;
@@ -26,6 +27,7 @@ public class LearningController {
     private final LearningService learningService;
     private final OutlineService outlineService;
     private final TutorMemoryNotifier tutorMemoryNotifier;
+    private final CoachService coachService;
 
     @PostMapping("/paths")
     public PathView createPath(@Valid @RequestBody CreatePathRequest request) {
@@ -92,7 +94,8 @@ public class LearningController {
 
     @GetMapping("/sessions/{sessionId}/question")
     public ResponseEntity<QuestionCard> getLatestQuestion(@PathVariable String sessionId) {
-        QuestionCard card = learningService.latestUnansweredQuestion(sessionId);
+        QuestionCard card = isCoachSession(sessionId) ? coachService.unansweredQuestion(sessionId)
+                : learningService.latestUnansweredQuestion(sessionId);
         return card == null ? ResponseEntity.noContent().build() : ResponseEntity.ok(card);
     }
 
@@ -105,9 +108,16 @@ public class LearningController {
     public AttemptResult submitAnswer(@PathVariable String sessionId,
                                       @PathVariable String questionId,
                                       @Valid @RequestBody AttemptRequest request) {
+        if (isCoachSession(sessionId)) {
+            return coachService.answerInSession(sessionId, questionId, request.answer());
+        }
         AttemptResult result = learningService.submitAnswer(
                 sessionId, questionId, request.answer());
         tutorMemoryNotifier.recordCardAttempt(sessionId, questionId, request.answer(), result);
         return result;
+    }
+
+    private boolean isCoachSession(String sessionId) {
+        return "coach".equals(learningService.requireSession(sessionId).getMode());
     }
 }

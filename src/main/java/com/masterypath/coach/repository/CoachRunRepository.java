@@ -12,4 +12,9 @@ public interface CoachRunRepository extends JpaRepository<CoachRun, String> {
 
     Optional<CoachRun> findFirstByPathIdAndKnowledgePointIdAndStatusInOrderByCreatedAtDesc(
             String pathId, String knowledgePointId, Collection<CoachStatus> statuses);
+
+    Optional<CoachRun> findFirstByPathIdAndKnowledgePointIdOrderByCreatedAtDescIdDesc(
+            String pathId, String knowledgePointId);
+
+    Optional<CoachRun> findFirstBySessionIdOrderByCreatedAtDescIdDesc(String sessionId);
 }

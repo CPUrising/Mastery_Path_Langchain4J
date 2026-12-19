@@ -83,6 +83,19 @@ class CoachPlannerTest {
     }
 
     @Test
+    void planningAndReplacementRejectAmbiguousChoiceLabels() {
+        when(chatModel.chat(anyString())).thenReturn("""
+                {"action":"CREATE_QUESTION","question":{"type":"choice","prompt":"?","expectedAnswer":"A",
+                "options":[{"label":"A","body":"1"},{"label":" a ","body":"2"}]}}
+                """);
+
+        assertThatThrownBy(() -> planner.decide("context"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("选项标签不能重复");
+        assertThatThrownBy(() -> planner.replaceQuestion("context", "换一道题"))
+                .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("选项标签不能重复");
+    }
+
+    @Test
     void parsesSearchDecision() {
         when(chatModel.chat(anyString())).thenReturn(
                 "{\"action\":\"SEARCH\",\"reason\":\"查资料\",\"query\":\"二次函数 顶点式\"}");

@@ -1,9 +1,12 @@
 package com.masterypath.chat;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.masterypath.coach.service.CoachService;
 import com.masterypath.learning.dto.QuestionCard;
 import com.masterypath.learning.rag.KnowledgeDocumentService;
 import com.masterypath.learning.service.LearningService;
+import dev.langchain4j.invocation.InvocationParameters;
+import dev.langchain4j.service.TokenStream;
 
 import jakarta.validation.Valid;
 
@@ -28,6 +31,8 @@ public class ChatController {
     private static final long STREAM_TIMEOUT_MS = Duration.ofMinutes(5).toMillis();
 
     private final TutorAssistant assistant;
+    private final CoachAssistant coachAssistant;
+    private final CoachService coachService;
     private final LearningService learningService;
     private final KnowledgeDocumentService documentService;
     private final ObjectMapper objectMapper;
@@ -41,34 +46,59 @@ public class ChatController {
             produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter turn(@PathVariable String sessionId,
                            @Valid @RequestBody ChatRequest request) {
-        learningService.requireSession(sessionId);
-        learningService.ensureSessionKnowledgePoint(sessionId);
+        boolean coach = "coach".equals(learningService.requireSession(sessionId).getMode());
 
         SseEmitter emitter = new SseEmitter(STREAM_TIMEOUT_MS);
         StringBuilder answer = new StringBuilder();
 
-        assistant.chat(sessionId, request.message(),
-                        learningService.sessionContext(sessionId),
-                        documentService.contextForSession(sessionId, request.message()))
+        InvocationParameters parameters = new InvocationParameters();
+        String context;
+        if (coach) {
+            CoachService.Conversation turn = coachService.conversationContext(sessionId, request.questionId());
+            parameters.put(CoachToolProvider.CONVERSATION, turn);
+            context = turn.context();
+        } else {
+            learningService.ensureSessionKnowledgePoint(sessionId);
+            context = learningService.sessionContext(sessionId);
+        }
+        String reference = documentService.contextForSession(sessionId, request.message());
+        TokenStream stream = coach
+                ? coachAssistant.chat(sessionId, request.message(), context, reference, parameters)
+                : assistant.chat(sessionId, request.message(), context, reference);
+        stream
                 .onPartialResponse(token -> {
                     answer.append(token);
                     send(emitter, "token", token);
                 })
                 .onCompleteResponse(response -> {
                     try {
-                        learningService.recordMessage(sessionId, "user", request.message());
-                        learningService.recordMessage(sessionId, "assistant", answer.toString());
-                        QuestionCard card = learningService.latestUnansweredQuestion(sessionId);
-                        if (card != null) {
-                            send(emitter, "question", objectMapper.writeValueAsString(card));
+                        CoachToolProvider.Result result = parameters.get(CoachToolProvider.RESULT);
+                        String reply = result == null ? answer.toString() : result.reply();
+                        if (result != null && result.run() != null) {
+                            // 换题和对应的对话已在同一事务中保存。
+                            send(emitter, "coachRun", objectMapper.writeValueAsString(result.run()));
+                        } else {
+                            learningService.recordConversationTurn(sessionId, request.message(), reply);
                         }
-                        send(emitter, "done", answer.toString());
+                        if (!coach) {
+                            QuestionCard card = learningService.latestUnansweredQuestion(sessionId);
+                            if (card != null) {
+                                send(emitter, "question", objectMapper.writeValueAsString(card));
+                            }
+                        }
+                        send(emitter, "done", reply);
                         emitter.complete();
                     } catch (Exception e) {
                         emitter.completeWithError(e);
                     }
                 })
-                .onError(emitter::completeWithError)
+                .onError(error -> {
+                    try {
+                        send(emitter, "error", "模型暂时无法回答，请重试。");
+                    } finally {
+                        emitter.completeWithError(error);
+                    }
+                })
                 .start();
 
         return emitter;
