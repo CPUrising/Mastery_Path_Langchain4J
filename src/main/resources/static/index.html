@@ -7,6 +7,7 @@
 <meta name="theme-color" content="#5b6cff">
 <title>MasteryPath</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="/model-settings.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <style>
@@ -1592,6 +1593,7 @@
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/></symbol>
   <symbol id="i-message" viewBox="0 0 24 24"><path d="M21 11.5a8 8 0 0 1-8 8H5l-2 2v-10a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8z"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.2 1.8c-.9.7-1.7 1.2-1.7 2.7"/><path d="M12 17.5h.01"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h7m4 0h5M4 12h3m4 0h9M4 18h10m4 0h2"/><circle cx="13" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
 </defs></svg>
 
 <div class="shell">
@@ -1610,6 +1612,10 @@
     <button id="library-btn" class="rail-item" type="button">
       <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
       <span>资料库</span>
+    </button>
+    <button id="model-settings-btn" class="rail-item" type="button" aria-haspopup="dialog">
+      <svg class="icon" aria-hidden="true"><use href="#i-sliders"></use></svg>
+      <span>模型设置</span>
     </button>
     <div class="rail-section">
       <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
@@ -1821,6 +1827,40 @@
   <p id="spinner-text">正在生成学习路径…</p>
 </div>
 <div id="toast" class="toast" hidden></div>
+
+<dialog id="model-settings" aria-labelledby="model-settings-title">
+  <header class="model-settings-header">
+    <div>
+      <h2 id="model-settings-title" tabindex="-1">模型设置</h2>
+      <p>添加 OpenAI 兼容服务商，选择学习助手和资料检索使用的模型。</p>
+    </div>
+    <form method="dialog">
+      <button class="secondary" type="submit">关闭</button>
+    </form>
+  </header>
+  <p id="model-settings-status" class="model-settings-status" role="status" hidden></p>
+  <div class="model-settings-grid" id="model-settings-content" hidden>
+    <form id="model-provider-form" class="model-provider-form">
+      <fieldset id="model-provider-fields">
+        <legend>服务商连接</legend>
+        <label>服务商<select id="model-provider-choice"></select></label>
+        <label>显示名称<input id="model-provider-name" required maxlength="100" placeholder="例如 OpenAI 或本地模型"></label>
+        <label>Base URL<input id="model-provider-url" type="url" required maxlength="512" placeholder="https://api.openai.com/v1" spellcheck="false"></label>
+        <label>API Key<input id="model-provider-key" type="password" maxlength="4096" autocomplete="new-password" placeholder="无需认证时可留空"></label>
+        <div class="model-settings-actions">
+          <button id="model-provider-discover" class="secondary" type="button">获取模型列表</button>
+          <button class="primary" type="submit">保存服务商</button>
+        </div>
+        <p id="model-provider-status" class="model-settings-status" role="status" hidden></p>
+        <details id="model-provider-preview" class="model-provider-preview" hidden>
+          <summary>查看找到的模型</summary>
+          <ul id="model-provider-models"></ul>
+        </details>
+      </fieldset>
+    </form>
+    <div id="model-assignments" class="model-assignments"></div>
+  </div>
+</dialog>
 
 <script>
   const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], coachRunId: null, coachElement: null, outlineDraft: null };
@@ -3436,5 +3476,6 @@
 
   boot().catch((error) => toast(`加载失败：${error.message}`));
 </script>
+<script src="/model-settings.js"></script>
 </body>
 </html>

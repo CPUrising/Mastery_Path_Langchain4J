@@ -1,16 +1,20 @@
 package com.masterypath.config;
 
+import com.masterypath.model.RuntimeModels;
 import dev.langchain4j.memory.chat.ChatMemoryProvider;
 import dev.langchain4j.memory.chat.MessageWindowChatMemory;
 import dev.langchain4j.model.chat.ChatModel;
-import dev.langchain4j.model.embedding.EmbeddingModel;
-import dev.langchain4j.model.openai.OpenAiChatModel;
-import dev.langchain4j.model.openai.OpenAiEmbeddingModel;
+import dev.langchain4j.model.chat.StreamingChatModel;
+import dev.langchain4j.model.chat.request.ChatRequest;
+import dev.langchain4j.model.chat.response.ChatModelStreamingEvent;
+import dev.langchain4j.model.chat.response.ChatResponse;
+import dev.langchain4j.model.chat.response.StreamingChatResponseHandler;
 import dev.langchain4j.store.memory.chat.ChatMemoryStore;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+
+import java.util.concurrent.Flow;
 
 @Configuration
 public class AiConfig {
@@ -27,36 +31,28 @@ public class AiConfig {
                 .build();
     }
 
-    /**
-     * 非流式模型，给大纲生成这类"一次要完整结构化结果"的任务用。
-     * 复用流式模型已经配置好的 base-url / api-key / model-name。
-     */
     @Bean
-    ChatModel outlineChatModel(
-            @Value("${langchain4j.open-ai.streaming-chat-model.base-url}") String baseUrl,
-            @Value("${langchain4j.open-ai.streaming-chat-model.api-key}") String apiKey,
-            @Value("${langchain4j.open-ai.streaming-chat-model.model-name}") String modelName) {
-        return OpenAiChatModel.builder()
-                .baseUrl(baseUrl)
-                .apiKey(apiKey)
-                .modelName(modelName)
-                .temperature(0.2)
-                .build();
+    ChatModel outlineChatModel(RuntimeModels models) {
+        return new ChatModel() {
+            @Override
+            public ChatResponse doChat(ChatRequest request) {
+                return models.chat().chat(request);
+            }
+        };
     }
 
-    /**
-     * 嵌入模型，给 RAG 的文档向量化与查询向量化用。
-     * 复用流式模型已经配置好的 base-url / api-key。
-     */
     @Bean
-    EmbeddingModel embeddingModel(
-            @Value("${langchain4j.open-ai.streaming-chat-model.base-url}") String baseUrl,
-            @Value("${langchain4j.open-ai.streaming-chat-model.api-key}") String apiKey,
-            @Value("${masterypath.embedding.model-name}") String modelName) {
-        return OpenAiEmbeddingModel.builder()
-                .baseUrl(baseUrl)
-                .apiKey(apiKey)
-                .modelName(modelName)
-                .build();
+    StreamingChatModel openAiStreamingChatModel(RuntimeModels models) {
+        return new StreamingChatModel() {
+            @Override
+            public void doChat(ChatRequest request, StreamingChatResponseHandler handler) {
+                models.streaming().chat(request, handler);
+            }
+
+            @Override
+            public Flow.Publisher<ChatModelStreamingEvent> doChat(ChatRequest request) {
+                return models.streaming().chat(request);
+            }
+        };
     }
 }

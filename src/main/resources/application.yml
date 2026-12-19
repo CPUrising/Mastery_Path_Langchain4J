@@ -1,4 +1,6 @@
 spring:
+  autoconfigure:
+    exclude: dev.langchain4j.openai.spring.AutoConfig
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:local}
   application:
@@ -28,9 +30,6 @@ spring:
 masterypath:
   memory:
     redis-ttl-days: 30
-  embedding:
-    model-name: ${EMBEDDING_MODEL:Qwen3-Embedding}
-    dimension: ${EMBEDDING_DIMENSION:2560}
   milvus:
     host: ${MILVUS_HOST:127.0.0.1}
     port: ${MILVUS_PORT:19530}
@@ -38,11 +37,3 @@ masterypath:
 
 server:
   port: 8080
-
-langchain4j:
-  open-ai:
-    streaming-chat-model:
-      base-url: ${OPENAI_BASE_URL:https://api.openai.com/v1}
-      api-key: ${OPENAI_API_KEY:}
-      model-name: ${OPENAI_MODEL:gpt-4.1-mini}
-      temperature: 0.4

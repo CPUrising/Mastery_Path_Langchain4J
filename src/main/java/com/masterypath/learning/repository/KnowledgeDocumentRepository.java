@@ -3,6 +3,7 @@ package com.masterypath.learning.repository;
 import com.masterypath.learning.entity.KnowledgeDocument;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import java.util.Collection;
 import java.util.List;
@@ -13,7 +14,8 @@ public interface KnowledgeDocumentRepository extends JpaRepository<KnowledgeDocu
 
     long countByLibraryId(String libraryId);
 
-    boolean existsByLibraryIdIn(Collection<String> libraryIds);
+    @Query("select distinct document.libraryId from KnowledgeDocument document where document.libraryId in :libraryIds")
+    List<String> findIndexedLibraryIds(Collection<String> libraryIds);
 
     void deleteByLibraryId(String libraryId);
 }

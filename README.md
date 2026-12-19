@@ -88,21 +88,7 @@ Milvus（可选，仅 RAG 需要）：
 docker compose up -d etcd minio milvus
 ```
 
-### 2. 配置模型
-
-```bash
-export OPENAI_BASE_URL=https://api.openai.com/v1
-export OPENAI_API_KEY=sk-...
-export OPENAI_MODEL=gpt-4.1-mini
-
-# 仅 RAG 需要；维度必须与 embedding 模型一致
-export EMBEDDING_MODEL=text-embedding-3-small
-export EMBEDDING_DIMENSION=1536
-```
-
-> 默认配置是 `EMBEDDING_MODEL=Qwen3-Embedding`、`EMBEDDING_DIMENSION=2560`。换模型时两个值要一起改，否则 Milvus 会因维度不一致报错。改变维度后还需要删除旧 collection，或换一个 `MILVUS_COLLECTION` 名称。
-
-### 3. 启动应用
+### 2. 启动应用
 
 ```bash
 ./mvnw spring-boot:run
@@ -117,7 +103,15 @@ java -jar target/masterypath-lc4j-0.0.1-SNAPSHOT.jar
 
 打开 <http://localhost:8080>。
 
-> 如果本地存在 `src/main/resources/application-local.yml`，它会覆盖上面的环境变量。该文件已被 `.gitignore` 忽略，不要提交。
+### 3. 在页面中配置模型
+
+1. 在侧栏打开 **模型设置**。填写服务商名称、OpenAI 兼容的 Base URL 和 API Key。
+2. 点击 **获取模型列表**，再保存服务商。也可以直接保存服务商后手动输入模型 ID。
+3. 分别给对话和 Embedding 选择服务商和模型，点击 **测试并应用**。对话设置用于聊天、大纲和教练，从下一次模型调用起生效。Embedding 只在使用资料库时需要，测试会读取实际向量维度。
+
+页面配置存入 SQLite，重启后仍可使用。Embedding 设置用于尚未开始索引的资料库，已有资料库保留原来的模型和向量集合。如果要让已有资料改用另一种 Embedding，可以创建资料库、重新上传源文件，再将学习路径关联到新资料库。
+
+已有部署可以继续使用环境变量作为启动配置。若旧资料库用的是启动配置，可以在页面添加同一 Base URL 的服务商，选择同一模型和维度后应用，旧资料库会继续使用原向量集合，并改用保存的服务商配置。
 
 ## Docker
 
@@ -127,9 +121,6 @@ java -jar target/masterypath-lc4j-0.0.1-SNAPSHOT.jar
 docker build -t masterypath .
 
 docker run --rm -p 8080:8080 \
-  -e OPENAI_API_KEY=sk-... \
-  -e OPENAI_BASE_URL=https://api.openai.com/v1 \
-  -e OPENAI_MODEL=gpt-4.1-mini \
   -e SPRING_DATA_REDIS_HOST=host.docker.internal \
   -e MILVUS_HOST=host.docker.internal \
   -v masterypath-data:/data \
@@ -145,15 +136,12 @@ Linux 上使用 `host.docker.internal` 时需要额外加：
 ### 一键启动完整栈
 
 ```bash
-OPENAI_API_KEY=sk-... \
-OPENAI_BASE_URL=https://api.openai.com/v1 \
-OPENAI_MODEL=gpt-4.1-mini \
-EMBEDDING_MODEL=text-embedding-3-small \
-EMBEDDING_DIMENSION=1536 \
 docker compose up -d --build
 ```
 
 包含：`app` + `redis` + `etcd` + `minio` + `milvus`。
+
+启动后在页面的 **模型设置** 中配置服务商和模型。
 
 > 如果本机已经有 Milvus，只启动应用和 Redis 即可：
 >
@@ -169,11 +157,11 @@ docker compose up -d --build
 |---|---|---|
 | `SPRING_PROFILES_ACTIVE` | `local` | Docker 镜像内默认 `docker` |
 | `MASTERYPATH_DATA_DIR` | `data` | SQLite 目录；Docker 内为 `/data` |
-| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | OpenAI-compatible 地址 |
-| `OPENAI_API_KEY` | 空 | API Key |
-| `OPENAI_MODEL` | `gpt-4.1-mini` | 对话模型 |
-| `EMBEDDING_MODEL` | `Qwen3-Embedding` | 向量模型 |
-| `EMBEDDING_DIMENSION` | `2560` | 向量维度，必须与模型一致 |
+| `OPENAI_BASE_URL` | `https://api.openai.com/v1` | 启动配置的 OpenAI 兼容地址 |
+| `OPENAI_API_KEY` | 空 | 启动配置的 API Key |
+| `OPENAI_MODEL` | `gpt-4.1-mini` | 启动配置的对话模型 |
+| `EMBEDDING_MODEL` | `Qwen3-Embedding` | 启动配置的向量模型 |
+| `EMBEDDING_DIMENSION` | `2560` | 启动配置的向量维度 |
 | `MILVUS_HOST` | `127.0.0.1` | Milvus 地址 |
 | `MILVUS_PORT` | `19530` | Milvus 端口 |
 | `MILVUS_COLLECTION` | `masterypath_chunks` | Milvus collection |
@@ -297,10 +285,11 @@ src/main/resources/
 - 复习策略是简化版 SM-2（只有 correct / partial / incorrect 三档质量、没有手动评分），掌握度仍是独立规则。
 - 扫描版 PDF 没有文字层，需要先 OCR。
 - 没有多轮对话取消 / 断点续传；SSE 超时 5 分钟。
-- 前端是单文件，没有构建步骤和组件化。
+- 前端使用静态 HTML、CSS 和 JavaScript，直接由应用提供。
 
 ## 安全提示
 
 - 不要提交 `application-local.yml`、`.env` 或任何 API Key；`.gitignore` 和 `.dockerignore` 已默认排除。
+- 页面保存的 API Key 位于后端 SQLite 文件中。请限制数据目录及备份的访问权限。
 - 如果 Key 曾经被提交过，请立即轮换并清理 git 历史。
 - 项目默认没有登录 / 权限控制，部署到公网前请自行加鉴权。

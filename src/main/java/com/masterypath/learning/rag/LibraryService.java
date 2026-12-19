@@ -7,6 +7,8 @@ import com.masterypath.learning.entity.PathLibrary;
 import com.masterypath.learning.repository.KnowledgeDocumentRepository;
 import com.masterypath.learning.repository.KnowledgeLibraryRepository;
 import com.masterypath.learning.repository.PathLibraryRepository;
+import com.masterypath.model.ModelSettings;
+import com.masterypath.model.ModelSettings.LibraryIndex;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -24,6 +26,7 @@ public class LibraryService {
     private final KnowledgeDocumentRepository documents;
     private final PathLibraryRepository pathLibraries;
     private final MilvusVectorStore vectorStore;
+    private final ModelSettings modelSettings;
 
     @Transactional
     public LibraryView create(String name) {
@@ -45,9 +48,10 @@ public class LibraryService {
                         "library not found: " + libraryId));
         List<KnowledgeDocument> ownDocuments =
                 documents.findByLibraryIdOrderByCreatedAtDesc(libraryId);
+        LibraryIndex index = modelSettings.indexForRead(libraryId);
         for (KnowledgeDocument document : ownDocuments) {
             try {
-                vectorStore.removeByDocumentId(document.getId());
+                vectorStore.removeByDocumentId(index, document.getId());
             } catch (RuntimeException e) {
                 throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                         "Milvus 删除失败: " + e.getMessage(), e);
@@ -55,6 +59,7 @@ public class LibraryService {
         }
         documents.deleteAll(ownDocuments);
         pathLibraries.deleteByLibraryId(libraryId);
+        modelSettings.releaseLibraryIndex(libraryId);
         libraries.delete(library);
     }
 
