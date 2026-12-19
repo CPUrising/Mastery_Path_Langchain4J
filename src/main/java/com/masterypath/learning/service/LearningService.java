@@ -237,7 +237,7 @@ public class LearningService {
                 }
             }
         }
-        targets.sort((left, right) -> left.reviewDueAt().compareTo(right.reviewDueAt()));
+        targets.sort(java.util.Comparator.comparing(target -> Instant.parse(target.reviewDueAt())));
         return targets;
     }
 
@@ -338,16 +338,13 @@ public class LearningService {
         if (knowledgePoint != null) {
             MasteryPolicy.Update update = MasteryPolicy.apply(
                     knowledgePoint.getMastery(), decision.result());
+            Instant now = Instant.now();
+            var previous = new ReviewScheduler.Schedule(knowledgePoint.getEaseFactor(),
+                    knowledgePoint.getIntervalDays(), knowledgePoint.getRepetitions(), knowledgePoint.getReviewDueAt());
+            var schedule = ReviewScheduler.afterAttempt(knowledgePoint.isMastered(), update.mastered(),
+                    previous, decision.result(), now);
             knowledgePoint.setMastery(update.mastery());
             knowledgePoint.setMastered(update.mastered());
-
-            Instant now = Instant.now();
-            ReviewScheduler.Schedule schedule = ReviewScheduler.afterAttempt(
-                    knowledgePoint.getEaseFactor(),
-                    knowledgePoint.getIntervalDays(),
-                    knowledgePoint.getRepetitions(),
-                    decision.result(),
-                    now);
             knowledgePoint.setEaseFactor(schedule.easeFactor());
             knowledgePoint.setIntervalDays(schedule.intervalDays());
             knowledgePoint.setRepetitions(schedule.repetitions());

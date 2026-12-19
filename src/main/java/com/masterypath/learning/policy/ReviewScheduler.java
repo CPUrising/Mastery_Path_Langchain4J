@@ -26,6 +26,16 @@ public final class ReviewScheduler {
     private ReviewScheduler() {
     }
 
+    /** 未掌握时没有排期。首次掌握或重新达标时从第一天开始，忽略旧版遗留的练习次数。 */
+    public static Schedule afterAttempt(boolean wasMastered, boolean mastered, Schedule previous,
+                                        String result, Instant now) {
+        if (!mastered) return new Schedule(DEFAULT_EASE_FACTOR, 0, 0, null);
+        if (!wasMastered || previous.reviewDueAt() == null) {
+            return afterAttempt(DEFAULT_EASE_FACTOR, 0, 0, result, now);
+        }
+        return afterAttempt(previous.easeFactor(), previous.intervalDays(), previous.repetitions(), result, now);
+    }
+
     public static Schedule afterAttempt(double currentEaseFactor, int currentIntervalDays,
                                         int currentRepetitions, String result, Instant now) {
         int quality = qualityOf(result);
@@ -68,9 +78,9 @@ public final class ReviewScheduler {
         return 0.1 - diff * (0.08 + diff * 0.02);
     }
 
-    /** 到期判断与存储格式保持一致：ISO-8601 字符串可直接按字典序比较。 */
+    /** ISO 时间的小数秒位数可能不同，按实际时刻比较。 */
     public static boolean isDue(String reviewDueAt, Instant now) {
         return reviewDueAt != null && !reviewDueAt.isBlank()
-                && reviewDueAt.compareTo(now.toString()) <= 0;
+                && !Instant.parse(reviewDueAt).isAfter(now);
     }
 }

@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.within;
 
 import com.masterypath.learning.dto.AttemptResult;
 import com.masterypath.learning.dto.KnowledgePointView;
+import com.masterypath.learning.dto.LearningTargetView;
 import com.masterypath.learning.dto.MessageView;
 import com.masterypath.learning.dto.ModuleView;
 import com.masterypath.learning.dto.PathSummary;
@@ -113,7 +114,16 @@ class LearningApiTest {
         jdbc.update("update knowledge_point set review_due_at = ? where id = ?",
                 "2000-01-01T00:00:00Z", point.id());
 
+        String reviews = "/api/paths/" + path.id() + "/review";
+        assertThat(findSummary(path.id()).dueReviewCount()).isZero();
+        assertThat(rest.getForObject(reviews, LearningTargetView[].class)).isEmpty();
+        assertThat(rest.getForObject("/api/paths/" + path.id(), PathView.class)
+                .modules().getFirst().knowledgePoints().getFirst().reviewDueAt()).isNull();
+        jdbc.update("update knowledge_point set mastery = 0.8, mastered = 1 where id = ?", point.id());
         assertThat(findSummary(path.id()).dueReviewCount()).isEqualTo(1);
+        assertThat(findSummary(path.id()).masteredCount()).isEqualTo(1);
+        assertThat(rest.getForObject(reviews, LearningTargetView[].class))
+                .extracting(LearningTargetView::knowledgePointId).containsExactly(point.id());
     }
 
     @Test
@@ -142,6 +152,12 @@ class LearningApiTest {
                         + "/attempts",
                 Map.of("answer", "B"), AttemptResult.class);
         assertThat(result.result()).isEqualTo("correct");
+        assertThat(jdbc.queryForObject("select review_due_at from knowledge_point where id = ?",
+                String.class, point.id())).isNull();
+        for (int i = 0; i < 3; i++) {
+            Question practice = learningService.createQuestion(session.id(), "short", "1 + 1 = ?", "", "2", "");
+            learningService.submitAnswer(session.id(), practice.getId(), "2");
+        }
 
         Map<String, Object> row = jdbc.queryForMap(
                 "select ease_factor, interval_days, repetitions, review_due_at "
@@ -151,6 +167,10 @@ class LearningApiTest {
         assertThat(((Number) row.get("ease_factor")).doubleValue())
                 .isCloseTo(2.6, within(1e-9));
         assertThat(row.get("review_due_at")).isNotNull();
+        Question review = learningService.createQuestion(session.id(), "short", "2 + 2 = ?", "", "4", "");
+        learningService.submitAnswer(session.id(), review.getId(), "5");
+        assertThat(jdbc.queryForObject("select review_due_at from knowledge_point where id = ?",
+                String.class, point.id())).isNull();
     }
 
     private PathSummary findSummary(String pathId) {

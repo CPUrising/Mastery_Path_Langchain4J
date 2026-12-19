@@ -16,6 +16,7 @@ import com.masterypath.learning.dto.QuestionCard;
 import com.masterypath.learning.dto.SessionView;
 import com.masterypath.learning.entity.KnowledgePoint;
 import com.masterypath.learning.entity.QuestionAttempt;
+import com.masterypath.learning.policy.MasteryPolicy;
 import com.masterypath.learning.repository.QuestionAttemptRepository;
 import com.masterypath.learning.repository.QuestionRepository;
 import com.masterypath.learning.service.LearningService;
@@ -33,7 +34,6 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class CoachService {
     public static final String REPLACEMENT_REPLY = "已按你的要求换题，原题已作废。";
-    private static final double TARGET_MASTERY = 0.8;
     private static final int MAX_STEPS = 12;
     private static final int MAX_CONSECUTIVE_FAILURES = 3;
 
@@ -63,7 +63,7 @@ public class CoachService {
         SessionView session = learningService.createSession(pathId, "coach", knowledgePointId);
         CoachRun run = runStore.create(pathId, knowledgePointId, session.id(),
                 "掌握「" + target.point().getTitle() + "」",
-                target.point().getMastery(), TARGET_MASTERY, MAX_STEPS);
+                target.point().getMastery(), MasteryPolicy.PASS_THRESHOLD, MAX_STEPS);
         if (!request.defer()) {
             loop.advance(run);
         }

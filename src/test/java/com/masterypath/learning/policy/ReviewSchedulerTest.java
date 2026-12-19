@@ -13,6 +13,30 @@ class ReviewSchedulerTest {
     private static final Instant NOW = Instant.parse("2026-01-01T00:00:00Z");
 
     @Test
+    void masteryDeterminesWhetherAnIncorrectAnswerKeepsAReview() {
+        var previous = new ReviewScheduler.Schedule(2.7, 6, 2, NOW.toString());
+        var atThreshold = MasteryPolicy.apply(0.9, "incorrect");
+        assertThat(atThreshold.mastered()).isTrue();
+        var quick = ReviewScheduler.afterAttempt(true, atThreshold.mastered(), previous, "incorrect", NOW);
+        assertThat(quick.reviewDueAt()).isEqualTo(NOW.plus(10, ChronoUnit.MINUTES).toString());
+
+        var below = MasteryPolicy.apply(atThreshold.mastery(), "incorrect");
+        assertThat(below.mastered()).isFalse();
+        var cleared = ReviewScheduler.afterAttempt(true, below.mastered(), quick, "incorrect", NOW);
+        assertThat(cleared.reviewDueAt()).isNull();
+        assertThat(cleared.repetitions()).isZero();
+    }
+
+    @Test
+    void firstMasteryIgnoresOldPracticeIntervals() {
+        var legacy = new ReviewScheduler.Schedule(3.0, 60, 5, NOW.toString());
+        var firstReview = ReviewScheduler.afterAttempt(false, true, legacy, "correct", NOW);
+        assertThat(firstReview.intervalDays()).isOne();
+        assertThat(firstReview.repetitions()).isOne();
+        assertThat(ReviewScheduler.afterAttempt(true, true, firstReview, "correct", NOW).intervalDays()).isEqualTo(6);
+    }
+
+    @Test
     void firstCorrectSchedulesOneDay() {
         ReviewScheduler.Schedule schedule = ReviewScheduler.afterAttempt(
                 ReviewScheduler.DEFAULT_EASE_FACTOR, 0, 0, "correct", NOW);
@@ -91,5 +115,7 @@ class ReviewSchedulerTest {
         assertThat(ReviewScheduler.isDue(
                 NOW.minus(1, ChronoUnit.MINUTES).toString(), NOW)).isTrue();
         assertThat(ReviewScheduler.isDue(NOW.toString(), NOW)).isTrue();
+        assertThat(ReviewScheduler.isDue(NOW.plusMillis(1).toString(), NOW)).isFalse();
+        assertThat(ReviewScheduler.isDue(NOW.toString(), NOW.plusMillis(1))).isTrue();
     }
 }

@@ -4,1515 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="color-scheme" content="light">
-<meta name="theme-color" content="#5b6cff">
+<meta name="theme-color" content="#173e39">
 <title>MasteryPath</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <link rel="stylesheet" href="/model-settings.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
-<style>
-  :root {
-    --bg: #f3f5fb;
-    --rail: rgba(255, 255, 255, .82);
-    --surface: #ffffff;
-    --surface-2: #f8f9fe;
-    --text: #171a2e;
-    --text-2: #3c4160;
-    --muted-text: #6f7591;
-    --faint-text: #9aa0b8;
-    --border: #e6e8f3;
-    --border-strong: #d8dcec;
-    --primary: #5b6cff;
-    --primary-dark: #4a57e0;
-    --primary-2: #8b5cf6;
-    --primary-soft: #eef0ff;
-    --cyan: #06b6d4;
-    --teal: #14b8a6;
-    --emerald: #10b981;
-    --amber: #f59e0b;
-    --rose: #f43f5e;
-    --pink: #ec4899;
-    --shadow-sm: 0 1px 2px rgba(23, 26, 64, .05);
-    --shadow-md: 0 10px 28px rgba(23, 26, 64, .09);
-    --shadow-lg: 0 24px 60px rgba(23, 26, 64, .16);
-    --radius: 16px;
-  }
-  * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
-    margin: 0;
-    color: var(--text);
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text",
-                 "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 15px;
-    font-weight: 500;
-    line-height: 1.6;
-    letter-spacing: -.008em;
-    -webkit-font-smoothing: antialiased;
-    background:
-      radial-gradient(1100px 560px at 12% -8%, #e8ebff 0%, rgba(232, 235, 255, 0) 58%),
-      radial-gradient(900px 520px at 102% -2%, #e2fbff 0%, rgba(226, 251, 255, 0) 55%),
-      var(--bg);
-  }
-  [hidden] { display: none !important; }
-  button, input, textarea { font: inherit; }
-  button { cursor: pointer; color: inherit; }
-  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-
-  .icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
-  .icon {
-    width: 1em;
-    height: 1em;
-    flex-shrink: 0;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    vertical-align: -.14em;
-  }
-  .icon-text { display: inline-flex; align-items: center; gap: 6px; }
-
-  /* ---------- layout ---------- */
-  .shell { display: flex; height: 100dvh; overflow: hidden; }
-
-  .rail {
-    width: 272px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    padding: 18px 14px 16px;
-    overflow-y: auto;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(255, 255, 255, .78));
-    backdrop-filter: blur(20px);
-    border-right: 1px solid var(--border);
-  }
-  .brand-row { display: flex; align-items: center; gap: 11px; padding: 2px 8px 20px; }
-  .brand-mark {
-    width: 38px; height: 38px; border-radius: 12px;
-    display: grid; place-items: center;
-    background: linear-gradient(135deg, #5b6cff 0%, #8b5cf6 58%, #06b6d4 120%);
-    color: #fff; font-size: 20px;
-    box-shadow: 0 8px 18px rgba(91, 108, 255, .34);
-  }
-  .brand-text { display: flex; flex-direction: column; line-height: 1.25; }
-  .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -.02em; }
-  .brand-sub { font-size: 10.5px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: var(--faint-text); }
-
-  .rail-item, .rail-path {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    border: 0;
-    border-radius: 12px;
-    padding: 10px 12px;
-    background: transparent;
-    color: var(--text-2);
-    text-align: left;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .rail-item .icon { font-size: 18px; color: #858bab; transition: color .15s; }
-  .rail-item:hover { background: #f1f3fb; color: var(--text); }
-  .rail-item.active {
-    background: linear-gradient(135deg, #eef0ff, #f4edff);
-    color: var(--primary-dark);
-    box-shadow: inset 0 0 0 1px rgba(91, 108, 255, .16);
-  }
-  .rail-item.active .icon { color: var(--primary); }
-
-  .rail-section {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 20px 10px 8px;
-    font-size: 10.5px;
-    font-weight: 750;
-    letter-spacing: .1em;
-    text-transform: uppercase;
-    color: var(--faint-text);
-  }
-  .rail-section .icon { font-size: 12px; }
-  .rail-paths { display: flex; flex-direction: column; gap: 2px; }
-  .rail-path {
-    color: var(--muted-text);
-    font-size: 13.5px;
-    font-weight: 550;
-    padding: 8px 10px;
-    gap: 9px;
-  }
-  .rail-path .icon { font-size: 15px; color: #aab0c8; }
-  .rail-path-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .rail-path:hover { background: #f1f3fb; color: var(--text); }
-  .rail-path.active {
-    background: #fff;
-    color: var(--text);
-    font-weight: 700;
-    box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--border);
-  }
-  .rail-path.active .icon { color: var(--primary); }
-  .rail-dot {
-    width: 7px; height: 7px;
-    margin-left: auto;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #ef4444;
-  }
-  .rail-empty { padding: 6px 10px; font-size: 12.5px; color: var(--faint-text); }
-
-  .rail-footer { margin-top: auto; padding-top: 18px; }
-  .new-path {
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 0;
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: linear-gradient(135deg, #5b6cff, #8b5cf6);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 650;
-    box-shadow: 0 10px 22px rgba(91, 108, 255, .3);
-    transition: transform .16s, box-shadow .16s;
-  }
-  .new-path:hover { transform: translateY(-1px); box-shadow: 0 14px 26px rgba(91, 108, 255, .36); }
-  .new-path .icon { font-size: 17px; }
-
-  .main { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
-  .view { flex: 1; min-height: 0; overflow-y: auto; }
-  #path-view { display: flex; flex-direction: column; overflow: hidden; }
-  .home-inner { max-width: 1120px; margin: 0 auto; padding: 34px 40px 64px; }
-
-  /* ---------- buttons / inputs ---------- */
-  button.primary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    border: 0;
-    border-radius: 12px;
-    padding: 11px 18px;
-    background: linear-gradient(135deg, #5b6cff, #8b5cf6);
-    color: #fff;
-    font-size: 14px;
-    font-weight: 650;
-    box-shadow: 0 8px 20px rgba(91, 108, 255, .26);
-    transition: transform .15s, box-shadow .15s, filter .15s;
-  }
-  button.primary .icon { font-size: 16px; }
-  button.primary:hover { transform: translateY(-1px); filter: brightness(1.04); box-shadow: 0 12px 24px rgba(91, 108, 255, .32); }
-  button.secondary {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--surface);
-    color: var(--text-2);
-    padding: 10px 16px;
-    font-size: 13.5px;
-    font-weight: 600;
-  }
-  button.secondary:hover { background: var(--muted); }
-  button:disabled { opacity: .55; cursor: default; transform: none !important; }
-
-  input, textarea {
-    width: 100%;
-    border: 1px solid var(--border-strong);
-    border-radius: 12px;
-    padding: 12px 14px;
-    background: #fbfbfe;
-    color: var(--text);
-    font-size: 14.5px;
-    font-weight: 500;
-    transition: border-color .15s, box-shadow .15s, background .15s;
-  }
-  input::placeholder, textarea::placeholder { color: #a4a9c0; }
-  input:focus, textarea:focus {
-    border-color: var(--primary);
-    background: #fff;
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(91, 108, 255, .14);
-  }
-
-  /* ---------- home hero ---------- */
-  .hero {
-    position: relative;
-    overflow: hidden;
-    border: 1px solid #e2e6f8;
-    border-radius: 24px;
-    padding: 34px 38px 30px;
-    background: linear-gradient(135deg, #eef1ff 0%, #f6efff 46%, #e8fbff 100%);
-    box-shadow: var(--shadow-sm);
-  }
-  .hero::before,
-  .hero::after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
-  .hero::before {
-    width: 380px; height: 380px; right: -110px; top: -180px;
-    background: radial-gradient(circle, rgba(139, 92, 246, .18), transparent 66%);
-  }
-  .hero::after {
-    width: 300px; height: 300px; left: -90px; bottom: -190px;
-    background: radial-gradient(circle, rgba(6, 182, 212, .16), transparent 66%);
-  }
-  .hero-content { position: relative; z-index: 1; }
-  .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, .78);
-    border: 1px solid rgba(255, 255, 255, .95);
-    box-shadow: var(--shadow-sm);
-    color: var(--primary-dark);
-    font-size: 10.5px;
-    font-weight: 750;
-    letter-spacing: .11em;
-    text-transform: uppercase;
-  }
-  .hero-eyebrow .icon { font-size: 13px; color: var(--primary-2); }
-  .hero h1 {
-    margin: 14px 0 8px;
-    font-size: 38px;
-    font-weight: 800;
-    letter-spacing: -.035em;
-    line-height: 1.14;
-  }
-  .hero h1 .accent {
-    background: linear-gradient(92deg, #5b6cff 4%, #8b5cf6 52%, #06b6d4 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-  .hero .sub {
-    margin: 0;
-    max-width: 760px;
-    color: #5c6280;
-    font-size: 14.5px;
-    font-weight: 500;
-  }
-  .hero-stats { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
-  .stat {
-    flex: 1 1 150px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 13px 16px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, .74);
-    border: 1px solid rgba(255, 255, 255, .95);
-    box-shadow: 0 8px 20px rgba(80, 90, 160, .08);
-    backdrop-filter: blur(8px);
-  }
-  .stat-icon {
-    width: 38px; height: 38px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 11px;
-    font-size: 19px;
-  }
-  .stat-icon.indigo { color: #4f46e5; background: #eceeff; }
-  .stat-icon.violet { color: #7c3aed; background: #f3edff; }
-  .stat-icon.cyan { color: #0891b2; background: #e4f9fd; }
-  .stat-icon.amber { color: #b45309; background: #fff3e0; }
-  .stat-value { font-size: 22px; font-weight: 800; letter-spacing: -.02em; line-height: 1.1; }
-  .stat-label { font-size: 11.5px; font-weight: 600; color: var(--muted-text); }
-
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin: 30px 2px 14px;
-  }
-  .section-head h2 {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin: 0;
-    font-size: 18px;
-    font-weight: 750;
-    letter-spacing: -.02em;
-  }
-  .section-head h2 > .icon { font-size: 19px; color: var(--primary); }
-  .count-pill {
-    display: inline-grid;
-    place-items: center;
-    min-width: 24px;
-    height: 22px;
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--primary-soft);
-    color: var(--primary-dark);
-    font-size: 11.5px;
-    font-weight: 750;
-  }
-  .section-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 550;
-    color: var(--faint-text);
-  }
-  .section-note .icon { font-size: 13px; color: #b8a6f5; }
-
-  /* ---------- cards ---------- */
-  .path-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px; }
-  .path-card {
-    position: relative;
-    overflow: hidden;
-    text-align: left;
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    padding: 20px 20px 18px 24px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-    transition: transform .18s, box-shadow .18s, border-color .18s;
-  }
-  .path-card::before {
-    content: "";
-    position: absolute;
-    top: 16px; bottom: 16px; left: 0;
-    width: 4px;
-    border-radius: 0 4px 4px 0;
-    background: var(--card-accent, var(--primary));
-  }
-  .path-card:hover {
-    transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--card-accent, var(--primary)) 26%, var(--border));
-    box-shadow: var(--shadow-md);
-  }
-  .path-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-  .path-card-top-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .review-dot {
-    width: 9px; height: 9px;
-    flex-shrink: 0;
-    border-radius: 50%;
-    background: #ef4444;
-    box-shadow: 0 0 0 3px rgba(239, 68, 68, .14);
-  }
-  .card-icon {
-    width: 42px; height: 42px;
-    display: grid; place-items: center;
-    border-radius: 12px;
-    font-size: 21px;
-    color: var(--card-accent, var(--primary));
-    background: color-mix(in srgb, var(--card-accent, var(--primary)) 12%, white);
-  }
-  .card-arrow {
-    width: 30px; height: 30px;
-    display: grid; place-items: center;
-    border-radius: 50%;
-    background: var(--surface-2);
-    color: var(--faint-text);
-    font-size: 15px;
-    transition: background .15s, color .15s, transform .15s;
-  }
-  .path-card:hover .card-arrow {
-    background: color-mix(in srgb, var(--card-accent, var(--primary)) 13%, white);
-    color: var(--card-accent, var(--primary));
-    transform: translateX(2px);
-  }
-  .path-card-title {
-    margin-top: 14px;
-    font-size: 17px;
-    font-weight: 750;
-    letter-spacing: -.02em;
-    line-height: 1.35;
-  }
-  .path-card-goal {
-    margin-top: 4px;
-    font-size: 13.5px;
-    font-weight: 500;
-    color: var(--muted-text);
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .path-card-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-  .meta-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: #f5f6fb;
-    color: #5f6580;
-    font-size: 11.5px;
-    font-weight: 600;
-  }
-  .meta-chip .icon { font-size: 13px; color: #8b91ab; }
-  .meta-chip.review-chip { color: #b91c1c; background: #fef2f2; }
-  .meta-chip.review-chip .icon { color: #ef4444; }
-
-  .home-empty { color: var(--muted-text); font-size: 13.5px; padding: 8px 2px 16px; }
-  .empty-state {
-    grid-column: 1 / -1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    padding: 40px 24px;
-    border: 1px dashed var(--border-strong);
-    border-radius: 18px;
-    background: rgba(255, 255, 255, .7);
-    text-align: center;
-  }
-  .empty-state-icon {
-    width: 48px; height: 48px;
-    display: grid; place-items: center;
-    border-radius: 14px;
-    margin-bottom: 4px;
-    background: var(--surface-2);
-    color: #9aa0bd;
-    font-size: 24px;
-  }
-  .empty-state strong { font-size: 15px; font-weight: 700; }
-  .empty-state span { font-size: 13px; color: var(--muted-text); }
-
-  .create-card {
-    margin-top: 34px;
-    max-width: 660px;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 26px;
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    background: var(--surface);
-    box-shadow: var(--shadow-sm);
-  }
-  .create-head { display: flex; align-items: center; gap: 13px; }
-  .create-icon {
-    width: 44px; height: 44px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 13px;
-    background: linear-gradient(135deg, #eef0ff, #f5edff);
-    color: var(--primary);
-    font-size: 21px;
-  }
-  .create-head h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
-  .create-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--muted-text); }
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-  .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-  .field-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    font-weight: 650;
-    color: #5f6580;
-  }
-  .field-label .icon { font-size: 14px; color: #8b91ab; }
-  .create-card > button.primary { align-self: flex-start; margin-top: 2px; }
-
-  .library-picker { display: flex; flex-wrap: wrap; gap: 7px; }
-  .library-option {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    border: 1px solid var(--border-strong);
-    border-radius: 999px;
-    padding: 7px 12px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-2);
-    background: #fbfbfe;
-    cursor: pointer;
-    transition: border-color .15s, background .15s, color .15s;
-  }
-  .library-option:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
-  .library-option input { width: 15px; height: 15px; margin: 0; accent-color: var(--primary); }
-  .library-option:has(input:checked) {
-    border-color: var(--primary);
-    background: var(--primary-soft);
-    color: var(--primary-dark);
-    box-shadow: inset 0 0 0 1px rgba(91, 108, 255, .16);
-  }
-  .empty-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12.5px;
-    color: var(--faint-text);
-  }
-  .empty-note .icon { font-size: 14px; color: #c0a06a; }
-
-  /* ---------- library page ---------- */
-  .library-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 20px;
-    flex-wrap: wrap;
-    margin-bottom: 26px;
-  }
-  .page-title { display: flex; align-items: center; gap: 14px; }
-  .page-icon {
-    width: 52px; height: 52px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #e4f9fd, #eef0ff);
-    color: #0891b2;
-    font-size: 25px;
-    box-shadow: inset 0 0 0 1px rgba(6, 182, 212, .1);
-  }
-  .page-icon.small { width: 40px; height: 40px; border-radius: 12px; font-size: 20px; }
-  .library-header h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
-  .sub { margin: 2px 0 0; color: var(--muted-text); font-size: 14px; }
-  .library-create { display: flex; gap: 8px; align-items: center; }
-  .library-create input { width: 230px; }
-  .library-card { min-height: 140px; cursor: pointer; }
-  .library-detail { margin-top: 8px; border-top: 1px solid var(--border); padding-top: 22px; }
-  .library-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-  .library-detail-title { display: flex; align-items: center; gap: 11px; }
-  .library-detail-head h2 { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: -.025em; }
-  .path-library-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
-  .library-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 2px 9px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--muted-text);
-    font-size: 11px;
-    font-weight: 600;
-  }
-  .library-chip .icon { font-size: 12px; color: #9aa0b8; }
-  .library-chip.muted { color: var(--faint-text); background: var(--surface-2); }
-
-  .doc-upload {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin: 18px 0;
-    padding: 10px;
-    border: 1px dashed var(--border-strong);
-    border-radius: 14px;
-    background: var(--surface-2);
-  }
-  .doc-upload input { flex: 1; min-width: 0; border: 0; background: transparent; padding: 7px 8px; }
-  .doc-upload input:focus { box-shadow: none; }
-  .doc-upload input::file-selector-button {
-    margin-right: 10px;
-    padding: 8px 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: 9px;
-    background: #fff;
-    color: var(--text-2);
-    font: inherit;
-    font-size: 13px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: color .15s, background .15s, border-color .15s;
-  }
-  .doc-upload input::file-selector-button:hover {
-    color: var(--primary-dark);
-    background: var(--primary-soft);
-    border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
-  }
-  .doc-list { display: flex; flex-direction: column; gap: 9px; }
-  .doc-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 14px;
-    border: 1px solid var(--border);
-    border-radius: 13px;
-    background: var(--surface);
-    transition: box-shadow .15s, border-color .15s;
-  }
-  .doc-row:hover { box-shadow: var(--shadow-sm); border-color: var(--border-strong); }
-  .file-badge {
-    width: 42px; height: 42px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 11px;
-    font-size: 10px;
-    font-weight: 800;
-    letter-spacing: .04em;
-  }
-  .file-badge.ft-md { color: #4f46e5; background: #eceeff; }
-  .file-badge.ft-txt { color: #0891b2; background: #e4f9fd; }
-  .file-badge.ft-pdf { color: #e11d48; background: #ffe9ee; }
-  .file-badge.ft-docx { color: #2563eb; background: #e8efff; }
-  .doc-info { flex: 1; min-width: 0; }
-  .doc-name { font-size: 14.5px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .doc-meta { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-size: 12px; color: var(--muted-text); }
-  .doc-meta .icon { font-size: 12px; color: var(--faint-text); }
-  .doc-delete {
-    width: 34px; height: 34px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--surface);
-    color: #9aa0b8;
-    font-size: 16px;
-    transition: color .15s, background .15s, border-color .15s;
-  }
-  .doc-delete:hover { color: var(--rose); background: #fff1f4; border-color: #fecdd6; }
-  .library-card .doc-delete { width: 30px; height: 30px; border: 0; background: var(--surface-2); font-size: 15px; }
-  .library-card .doc-delete:hover { background: #fff1f4; }
-
-  /* ---------- path view ---------- */
-  .path-header {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 14px 26px;
-    border-bottom: 1px solid var(--border);
-    background: rgba(255, 255, 255, .9);
-    backdrop-filter: blur(16px);
-  }
-  .icon-btn {
-    width: 38px; height: 38px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border: 1px solid var(--border);
-    border-radius: 11px;
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: 18px;
-    transition: background .15s, color .15s, border-color .15s;
-  }
-  .icon-btn:hover { background: #f3f4fb; color: var(--primary); border-color: color-mix(in srgb, var(--primary) 28%, var(--border)); }
-  .path-title { min-width: 0; flex: 1; }
-  .path-title h1 {
-    margin: 0;
-    font-size: 20px;
-    font-weight: 800;
-    letter-spacing: -.025em;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .path-title p {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 2px 0 0;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--muted-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .path-title p .icon { font-size: 13px; color: var(--faint-text); flex-shrink: 0; }
-  .generate-btn { flex-shrink: 0; }
-
-  .path-body { flex: 1; min-height: 0; display: flex; overflow: hidden; }
-  .map-pane { flex: 1; min-width: 0; overflow-y: auto; padding: 26px clamp(16px, 4vw, 40px) 64px; }
-  .map-pane > .overview,
-  .map-pane > .modules,
-  .map-pane > .review-panel,
-  .map-pane > .outline-empty { max-width: 900px; margin-left: auto; margin-right: auto; }
-
-  .chat-stack {
-    width: 0;
-    height: 100%;
-    flex-shrink: 0;
-    position: relative;
-    transition: width .32s cubic-bezier(.22, 1, .36, 1);
-  }
-  .path-body.chat-open .chat-stack { width: var(--chat-width, 460px); padding: 16px 16px 16px 8px; }
-  .chat-resizer {
-    display: none;
-    width: 6px;
-    flex-shrink: 0;
-    cursor: col-resize;
-    position: relative;
-    touch-action: none;
-  }
-  .path-body.chat-open .chat-resizer { display: block; }
-  .chat-resizer::after {
-    content: "";
-    position: absolute;
-    top: 18px; bottom: 30px; left: 2px;
-    width: 1px;
-    background: var(--border-strong);
-    transition: background .15s;
-  }
-  .chat-resizer:hover::after { background: var(--primary); }
-  body.resizing { cursor: col-resize; user-select: none; }
-
-  /* overview */
-  .overview {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-    padding: 22px 24px;
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: linear-gradient(135deg, #ffffff, #f7f8ff);
-    box-shadow: var(--shadow-sm);
-  }
-  .overview-left { display: flex; align-items: center; gap: 18px; min-width: 0; }
-  .overview-ring {
-    --p: 0;
-    position: relative;
-    width: 86px; height: 86px;
-    flex-shrink: 0;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: conic-gradient(from -90deg, #5b6cff 0%, #8b5cf6 calc(var(--p) * 1%), #eceef8 0);
-  }
-  .overview-ring::before {
-    content: "";
-    position: absolute;
-    inset: 8px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: inset 0 0 0 1px #eef0f8;
-  }
-  .overview-ring span { position: relative; font-size: 18px; font-weight: 800; letter-spacing: -.02em; color: #333a5c; }
-  .overview-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10.5px;
-    font-weight: 750;
-    letter-spacing: .09em;
-    text-transform: uppercase;
-    color: #7c82a3;
-  }
-  .overview-eyebrow .icon { font-size: 12px; color: var(--amber); }
-  .overview-copy h2 { margin: 2px 0 1px; font-size: 18px; font-weight: 800; letter-spacing: -.02em; }
-  .overview-copy p { margin: 0; font-size: 13px; color: var(--muted-text); }
-  .overview-stats { display: flex; flex-wrap: wrap; gap: 8px; }
-  .ov-stat {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 8px 12px;
-    border-radius: 11px;
-    font-size: 12.5px;
-    font-weight: 650;
-  }
-  .ov-stat b { font-size: 15px; font-weight: 800; }
-  .ov-stat .ov-dot { width: 8px; height: 8px; border-radius: 50%; }
-  .ov-stat.mastered { color: #047857; background: #e7f8f0; }
-  .ov-stat.mastered .ov-dot { background: #10b981; }
-  .ov-stat.learning { color: #1d4ed8; background: #eaf0ff; }
-  .ov-stat.learning .ov-dot { background: #5b6cff; }
-  .ov-stat.fresh { color: #64748b; background: #f1f3f9; }
-  .ov-stat.fresh .ov-dot { background: #c3c8dc; }
-  .ov-stat.due { color: #b91c1c; background: #fef2f2; }
-  .ov-stat.due .ov-dot { background: #ef4444; }
-
-  /* outline empty */
-  /* ---------- outline draft ---------- */
-  .outline-draft { max-width: 900px; margin: 0 auto; }
-  .outline-draft-card {
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    background: var(--surface);
-    padding: 20px 22px;
-    box-shadow: var(--shadow-sm);
-  }
-  .draft-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
-  .draft-head-icon {
-    width: 40px; height: 40px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #eef0ff, #f5edff);
-    color: var(--primary);
-    font-size: 20px;
-  }
-  .draft-head-copy { flex: 1; min-width: 0; }
-  .draft-head-copy h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
-  .draft-head-copy p { margin: 2px 0 0; font-size: 12px; color: var(--muted-text); }
-  .draft-status {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 9px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 750;
-    white-space: nowrap;
-  }
-  .draft-status.running { color: #4f46e5; background: #eef0ff; }
-  .draft-status.waiting { color: #1d4ed8; background: #eaf0ff; }
-  .draft-status.review { color: #92400e; background: #fff4e0; }
-  .draft-status.completed { color: #047857; background: #e7f8f0; }
-  .draft-status.stopped { color: #6b7280; background: #f2f3f8; }
-  .draft-status.failed { color: #b91c1c; background: #fef2f2; }
-
-  .draft-timeline { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
-  .draft-step {
-    display: flex;
-    gap: 10px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: #fbfbfe;
-  }
-  .draft-step-icon {
-    width: 28px; height: 28px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 8px;
-    background: #eef0ff;
-    color: #4f46e5;
-    font-size: 14px;
-  }
-  .draft-step.clarify .draft-step-icon { background: #eef0ff; color: #4f46e5; }
-  .draft-step.answer .draft-step-icon { background: #e7f8f0; color: #047857; }
-  .draft-step.draft .draft-step-icon { background: #f3edff; color: #7c3aed; }
-  .draft-step.revision_request .draft-step-icon { background: #fff4e0; color: #b45309; }
-  .draft-step.revise .draft-step-icon { background: #e4f9fd; color: #0891b2; }
-  .draft-step.confirm .draft-step-icon { background: #e7f8f0; color: #047857; }
-  .draft-step.error .draft-step-icon,
-  .draft-step.stopped .draft-step-icon { background: #fef2f2; color: #b91c1c; }
-  .draft-step-body { flex: 1; min-width: 0; }
-  .draft-step-title {
-    font-size: 10.5px;
-    font-weight: 750;
-    letter-spacing: .06em;
-    color: var(--faint-text);
-  }
-  .draft-step-content {
-    margin-top: 2px;
-    font-size: 13px;
-    line-height: 1.6;
-    color: #2a2e48;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .draft-questions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-  .draft-question {
-    border: 1px solid #dfe2fb;
-    border-radius: 13px;
-    padding: 13px 14px;
-    background: linear-gradient(135deg, #f7f8ff, #ffffff);
-  }
-  .draft-question-prompt { font-size: 14px; font-weight: 650; margin-bottom: 8px; }
-  .draft-options { display: flex; flex-direction: column; gap: 6px; }
-  .draft-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 10px;
-    border: 1px solid var(--border);
-    border-radius: 9px;
-    background: var(--surface);
-    font-size: 13.5px;
-    cursor: pointer;
-  }
-  .draft-option:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
-  .draft-option input { width: auto; margin: 0; accent-color: var(--primary); }
-  .draft-custom { margin-top: 8px; padding: 9px 11px; font-size: 13px; }
-
-  .draft-plan { margin-bottom: 14px; }
-  .draft-plan-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 8px;
-    font-size: 12px;
-    font-weight: 700;
-    color: var(--muted-text);
-  }
-  .draft-module {
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 11px 12px;
-    margin-bottom: 8px;
-    background: var(--surface);
-  }
-  .draft-module-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
-  .draft-module-index {
-    padding: 2px 7px;
-    border-radius: 7px;
-    background: var(--primary-soft);
-    color: var(--primary-dark);
-    font-size: 11px;
-    font-weight: 800;
-  }
-  .draft-points { display: flex; flex-direction: column; gap: 5px; }
-  .draft-point { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #2a2e48; }
-
-  .draft-revise { display: flex; flex-direction: column; gap: 8px; }
-  .draft-revise textarea { min-height: 64px; resize: vertical; font-size: 13.5px; }
-  .draft-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .draft-actions button { padding: 9px 14px; font-size: 13px; }
-  .draft-note { font-size: 12px; color: var(--muted-text); margin: 0 0 10px; }
-
-  .outline-empty {
-    margin-top: 30px;
-    padding: 44px 30px;
-    text-align: center;
-    border: 1px dashed var(--border-strong);
-    border-radius: 20px;
-    background: var(--surface);
-  }
-  .outline-empty h2 { font-size: 18px; font-weight: 750; margin: 0 0 6px; }
-  .outline-empty p { color: var(--muted-text); font-size: 13.5px; margin: 0 0 20px; }
-  .empty-mark {
-    width: 50px; height: 50px;
-    margin: 0 auto 16px;
-    display: grid; place-items: center;
-    border-radius: 15px;
-    background: linear-gradient(135deg, #eef0ff, #f5edff);
-    color: var(--primary);
-    font-size: 24px;
-  }
-
-  /* modules */
-  .modules { display: flex; flex-direction: column; gap: 14px; }
-  .module {
-    border: 1px solid var(--border);
-    border-top: 3px solid var(--m-color, var(--primary));
-    border-radius: 16px;
-    background: var(--surface);
-    padding: 18px 20px 14px;
-    box-shadow: var(--shadow-sm);
-  }
-  .module-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 6px;
-  }
-  .module-title-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .module-index {
-    flex-shrink: 0;
-    padding: 5px 8px;
-    border-radius: 8px;
-    background: color-mix(in srgb, var(--m-color, var(--primary)) 13%, white);
-    color: var(--m-color, var(--primary));
-    font-size: 11.5px;
-    font-weight: 800;
-    letter-spacing: .03em;
-  }
-  .module-title { font-size: 16.5px; font-weight: 750; letter-spacing: -.02em; }
-  .module-progress {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: #f5f6fb;
-    color: #5f6580;
-    font-size: 11.5px;
-    font-weight: 650;
-    flex-shrink: 0;
-  }
-  .module-progress .icon { font-size: 13px; color: var(--m-color, var(--primary)); }
-
-  .kp-row {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    margin: 0 -8px;
-    padding: 13px 8px;
-    border-top: 1px solid #f0f1f8;
-    border-radius: 10px;
-    transition: background .15s;
-  }
-  .kp-row:first-of-type { border-top: 0; }
-  .kp-row:hover { background: linear-gradient(90deg, #f8f9ff, rgba(248, 249, 255, 0)); }
-  .kp-info { flex: 1; min-width: 0; }
-  .kp-title-row { display: flex; align-items: flex-start; gap: 8px; min-width: 0; }
-  .kp-dot { width: 9px; height: 9px; margin-top: 6px; border-radius: 50%; flex-shrink: 0; background: #d7daea; }
-  .kp-dot.mastered { background: linear-gradient(135deg, #10b981, #34d399); box-shadow: 0 0 0 3px #e7f8f0; }
-  .kp-dot.learning { background: #fff; box-shadow: 0 0 0 2px var(--primary); }
-  .kp-title {
-    flex: 0 1 auto;
-    min-width: 0;
-    font-size: 15px;
-    font-weight: 600;
-    line-height: 1.4;
-    color: #232640;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow-wrap: anywhere;
-  }
-  .type-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    margin-top: 1px;
-    padding: 2px 7px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: .01em;
-  }
-  .type-badge .icon { font-size: 11px; }
-  .t-indigo { color: #4f46e5; background: #eef0ff; }
-  .t-violet { color: #7c3aed; background: #f3edff; }
-  .t-amber { color: #b45309; background: #fff4e0; }
-  .t-teal { color: #0f766e; background: #e6faf6; }
-  .t-slate { color: #64748b; background: #f1f5f9; }
-
-  .kp-meta { display: flex; align-items: center; gap: 10px; margin-top: 7px; flex-wrap: wrap; }
-  .mastery-bar {
-    flex: 0 1 170px;
-    height: 5px;
-    border-radius: 999px;
-    background: #eef0f8;
-    overflow: hidden;
-  }
-  .mastery-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #5b6cff, #8b5cf6); transition: width .3s; }
-  .mastery-fill.mastered { background: linear-gradient(90deg, #10b981, #34d399); }
-  .mastery-fill.new { background: #d7daea; }
-  .mastery-pct { font-size: 11.5px; font-weight: 750; color: #6b7189; min-width: 34px; }
-  .status-chip {
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 10.5px;
-    font-weight: 750;
-  }
-  .status-chip.mastered { color: #047857; background: #e7f8f0; }
-  .status-chip.learning { color: #1d4ed8; background: #eaf0ff; }
-  .status-chip.new { color: #6b7280; background: #f2f3f8; }
-  .due-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: #fef2f2;
-    color: #b91c1c;
-    font-size: 10.5px;
-    font-weight: 750;
-  }
-  .due-badge .icon { font-size: 11px; }
-
-  .learn-btn {
-    flex-shrink: 0;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 7px 13px;
-    border: 1px solid var(--border-strong);
-    border-radius: 10px;
-    background: var(--surface);
-    color: var(--text-2);
-    font-size: 12.5px;
-    font-weight: 650;
-    transition: color .15s, background .15s, border-color .15s;
-  }
-  .learn-btn .icon { font-size: 13px; }
-  .learn-btn:hover {
-    color: var(--primary-dark);
-    background: var(--primary-soft);
-    border-color: color-mix(in srgb, var(--primary) 36%, var(--border));
-  }
-  .learn-btn.review { color: #047857; background: #f0fbf6; border-color: #c9f0e0; }
-  .learn-btn.review:hover { background: #e3f8ee; border-color: #9fe3c8; color: #036e4f; }
-
-  /* review */
-  .review-panel {
-    margin-top: 22px;
-    padding: 20px 22px 12px;
-    border: 1px solid #fde9c3;
-    border-radius: 16px;
-    background: linear-gradient(135deg, #fffbf1, #ffffff 70%);
-    box-shadow: var(--shadow-sm);
-  }
-  .review-panel h2 {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin: 0 0 8px;
-    font-size: 15px;
-    font-weight: 750;
-    color: #92400e;
-  }
-  .review-panel h2 .icon { font-size: 16px; color: var(--amber); }
-  .review-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 0;
-    border-bottom: 1px dashed #f3e2bb;
-  }
-  .review-row:last-child { border-bottom: 0; }
-  .review-info { flex: 1; min-width: 0; }
-  .review-title { font-size: 13.5px; font-weight: 650; color: #4b3a1f; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .review-module { font-size: 11.5px; color: #a08a63; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .review-panel .learn-btn {
-    color: #92400e;
-    background: #fff7e8;
-    border-color: #f5dfb4;
-  }
-  .review-panel .learn-btn:hover { background: #fff0d6; border-color: #eccb8c; color: #7c3309; }
-
-  /* ---------- chat ---------- */
-  .chat-card {
-    position: absolute;
-    top: 16px; right: 28px; bottom: 28px; left: 8px;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid #e3e6f4;
-    border-radius: 18px;
-    background: var(--surface);
-    box-shadow: var(--shadow-lg);
-    transform: translateX(105%);
-    opacity: 0;
-    transition: transform .32s cubic-bezier(.22, 1, .36, 1), opacity .2s ease;
-    transform-origin: center;
-  }
-  .chat-head {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 15px 18px;
-    border-bottom: 1px solid var(--border);
-    background: linear-gradient(180deg, #fbfbff, #ffffff);
-  }
-  .chat-avatar {
-    width: 38px; height: 38px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #5b6cff, #8b5cf6 60%, #06b6d4 130%);
-    color: #fff;
-    font-size: 19px;
-    box-shadow: 0 8px 18px rgba(91, 108, 255, .3);
-  }
-  .chat-title-wrap { flex: 1; min-width: 0; }
-  .chat-eyebrow {
-    font-size: 10.5px;
-    font-weight: 650;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--faint-text);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .chat-title {
-    margin: 1px 0 0;
-    font-size: 15px;
-    font-weight: 750;
-    line-height: 1.35;
-    overflow: hidden;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-  }
-  .chat-close { width: 34px; height: 34px; font-size: 16px; }
-  .msg { font-size: 14.5px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; color: #2a2e48; }
-  .msg.user {
-    align-self: flex-end;
-    max-width: 86%;
-    padding: 10px 14px;
-    border-radius: 16px 16px 5px 16px;
-    background: linear-gradient(135deg, #5b6cff, #7c5cf6);
-    color: #fff;
-    box-shadow: 0 8px 18px rgba(91, 108, 255, .24);
-  }
-  .msg.assistant { align-self: flex-start; max-width: 100%; }
-  .msg.assistant.thinking { color: var(--muted-text); }
-  .chat-composer {
-    flex-shrink: 0;
-    display: flex;
-    align-items: flex-end;
-    gap: 8px;
-    padding: 12px 14px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .chat-composer textarea { flex: 1; min-width: 0; resize: none; height: 42px; border-radius: 13px; padding: 10px 12px; }
-  .chat-composer button { height: 42px; padding: 0 16px; border-radius: 11px; }
-  .chat-send .icon { font-size: 15px; }
-
-  /* ---------- AI coach ---------- */
-  .coach-status {
-    display: inline-flex;
-    align-items: center;
-    padding: 1px 7px;
-    border-radius: 999px;
-    font-size: 10px;
-    font-weight: 750;
-    letter-spacing: .02em;
-    text-transform: none;
-  }
-  .coach-status.running { color: #4f46e5; background: #eef0ff; }
-  .coach-status.waiting { color: #1d4ed8; background: #eaf0ff; }
-  .coach-status.review { color: #805610; background: #fff3da; }
-  .coach-status.completed { color: #047857; background: #e7f8f0; }
-  .coach-status.stopped { color: #92400e; background: #fff4e0; }
-  .coach-status.failed { color: #b91c1c; background: #fef2f2; }
-  .coach-progress {
-    flex-shrink: 0;
-    padding: 13px 18px;
-    border-bottom: 1px solid var(--border);
-    background: #fbfbff;
-  }
-  .coach-goal {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    font-size: 12px;
-    font-weight: 650;
-    color: var(--muted-text);
-  }
-  .coach-goal span:last-child { color: var(--primary-dark); font-weight: 800; }
-  .coach-bar { height: 7px; margin-top: 8px; border-radius: 999px; background: #eef0f8; overflow: hidden; }
-  .coach-bar-fill {
-    height: 100%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #5b6cff, #8b5cf6);
-    transition: width .3s;
-  }
-  .coach-meta {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-top: 6px;
-    font-size: 11px;
-    color: var(--faint-text);
-  }
-  .coach-timeline {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px;
-    background: linear-gradient(180deg, #ffffff, #fbfbfe);
-  }
-  .coach-empty { padding: 20px 8px; text-align: center; font-size: 13px; color: var(--muted-text); }
-  .coach-steps, .coach-practice, .coach-messages { display: flex; flex-direction: column; gap: 10px; }
-  .coach-steps:empty, .coach-practice:empty, .coach-messages:empty { display: none; }
-  .coach-messages { gap: 14px; padding: 6px 0; }
-  .coach-practice-history { font-size: 13px; color: var(--muted-text); }
-  .coach-practice-history summary { cursor: pointer; margin-bottom: 6px; }
-  .coach-question-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-  .coach-step {
-    display: flex;
-    gap: 10px;
-    padding: 12px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
-  }
-  .coach-step-icon {
-    width: 30px; height: 30px;
-    flex-shrink: 0;
-    display: grid; place-items: center;
-    border-radius: 9px;
-    background: #f1f3fb;
-    color: #6b7189;
-    font-size: 15px;
-  }
-  .coach-step.explain .coach-step-icon { background: #fff4e0; color: #b45309; }
-  .coach-step.finish .coach-step-icon { background: #f3edff; color: #7c3aed; }
-  .coach-step.error .coach-step-icon { background: #fef2f2; color: #b91c1c; }
-  .coach-step.material .coach-step-icon { background: #e4f9fd; color: #0891b2; }
-  .coach-step.mistake .coach-step-icon { background: #fef2f2; color: #b91c1c; }
-  .coach-step.hint .coach-step-icon { background: #fff4e0; color: #b45309; }
-  .coach-step-body { flex: 1; min-width: 0; }
-  .coach-step-title {
-    font-size: 10.5px;
-    font-weight: 750;
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    color: var(--faint-text);
-  }
-  .coach-step-content {
-    margin-top: 3px;
-    font-size: 13.5px;
-    line-height: 1.65;
-    color: #2a2e48;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-  .coach-step.error .coach-step-content { color: #b91c1c; }
-  .coach-step.mistake .coach-step-content { color: #92400e; }
-  .coach-step.hint .coach-step-content { color: #92400e; }
-  .coach-actions {
-    flex-shrink: 0;
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-    padding: 12px 14px;
-    border-top: 1px solid var(--border);
-    background: var(--surface);
-  }
-  .coach-actions button { padding: 9px 14px; font-size: 13px; }
-  .coach-question { margin-top: 2px; }
-
-  /* question */
-  .question-card {
-    padding: 16px;
-    border: 1px solid #dfe2fb;
-    border-radius: 14px;
-    background: linear-gradient(135deg, #f7f8ff, #ffffff);
-    box-shadow: 0 8px 22px rgba(91, 108, 255, .08);
-  }
-  .question-card h3 {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0 0 6px;
-    font-size: 11px;
-    font-weight: 800;
-    letter-spacing: .07em;
-    text-transform: uppercase;
-    color: #5b5bd6;
-  }
-  .question-card h3 .icon { font-size: 13px; color: var(--primary-2); }
-  .question-card .prompt { font-weight: 600; margin-bottom: 11px; white-space: pre-wrap; font-size: 14.5px; }
-  .question-card .option {
-    display: flex;
-    gap: 9px;
-    align-items: flex-start;
-    padding: 10px 12px;
-    margin-bottom: 7px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--surface);
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    transition: border-color .15s, background .15s;
-  }
-  .question-card .option input { width: auto; margin: 2px 0 0; accent-color: var(--primary); }
-  .question-card .option:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
-  .question-card .option.static { cursor: default; }
-  .question-card .option.selected { border-color: var(--primary); background: var(--primary-soft); }
-  .question-card .answer-input { margin-bottom: 9px; }
-  .question-answer { margin-top: 8px; font-size: 12.5px; color: var(--muted-text); }
-  .question-result { margin-top: 10px; font-size: 13px; line-height: 1.6; }
-  .question-result.correct { color: #15803d; }
-  .question-result.incorrect { color: var(--rose); }
-  .question-result.ungraded { color: #a16207; }
-
-  /* ---------- overlays ---------- */
-  .spinner-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 100;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    background: rgba(247, 248, 252, .85);
-    backdrop-filter: blur(3px);
-  }
-  .spinner {
-    width: 38px; height: 38px;
-    border-radius: 50%;
-    border: 3px solid #e3e6f5;
-    border-top-color: var(--primary);
-    border-right-color: var(--primary-2);
-    animation: spin .75s linear infinite;
-  }
-  .spinner-overlay p { margin: 0; font-size: 13.5px; font-weight: 600; color: var(--muted-text); }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  .toast {
-    position: fixed;
-    left: 50%;
-    bottom: 26px;
-    transform: translateX(-50%);
-    z-index: 120;
-    max-width: calc(100vw - 32px);
-    padding: 11px 18px;
-    border-radius: 12px;
-    background: #1d2036;
-    color: #fff;
-    font-size: 13px;
-    font-weight: 600;
-    box-shadow: var(--shadow-lg);
-  }
-
-  /* ---------- responsive ---------- */
-  @media (max-width: 1080px) {
-    .home-inner { padding: 28px 28px 56px; }
-    .rail { width: 248px; }
-    .form-grid { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 980px) {
-    .rail { width: 228px; }
-    .path-body.chat-open .chat-stack { width: 420px; }
-    .hero { padding: 28px 28px 26px; }
-    .hero h1 { font-size: 33px; }
-  }
-  @media (max-width: 760px) {
-    .shell { flex-direction: column; }
-    .rail { width: 100%; max-height: 38vh; border-right: 0; border-bottom: 1px solid var(--border); padding: 12px; }
-    .brand-row { padding-bottom: 12px; }
-    .rail-footer { display: none; }
-    .path-body { position: relative; }
-    .path-body.chat-open .chat-stack {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      padding: 0;
-      z-index: 60;
-      background: rgba(20, 22, 40, .24);
-    }
-    .chat-card { inset: 12px; }
-    .home-inner { padding: 22px 16px 44px; }
-    .hero { padding: 24px 20px; border-radius: 20px; }
-    .hero h1 { font-size: 28px; }
-    .stat { flex: 1 1 calc(50% - 6px); }
-    .map-pane { padding: 16px 14px 48px; }
-    .path-header { height: auto; padding: 10px 12px; flex-wrap: wrap; }
-    .path-header .generate-btn { margin-left: 52px; }
-    .overview { padding: 18px; gap: 16px; }
-    .overview-stats { width: 100%; }
-    .library-header { align-items: flex-start; flex-direction: column; }
-    .library-create { width: 100%; }
-    .library-create input { flex: 1; width: auto; }
-    .doc-upload { flex-direction: column; align-items: stretch; }
-    .module { padding: 16px 14px 10px; }
-    .kp-row { align-items: flex-start; }
-    .kp-title { font-size: 14.5px; -webkit-line-clamp: 3; }
-  }
-  @media (max-width: 520px) {
-    .module-title { font-size: 15.5px; }
-    .kp-meta { gap: 8px; }
-    .mastery-bar { flex-basis: 110px; }
-    .section-note { display: none; }
-    .create-card { padding: 20px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .chat-stack, .chat-card, .mastery-fill, .path-card, .new-path, button.primary { transition: none !important; }
-    .spinner { animation-duration: 1.6s; }
-  }
-</style>
+<link rel="stylesheet" href="/workspace.css">
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true"><defs>
@@ -1561,12 +59,15 @@
       <div class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-graduation"></use></svg></div>
       <div class="brand-text">
         <div class="brand-name">MasteryPath</div>
-        <div class="brand-sub">掌握式学习</div>
       </div>
     </div>
     <button id="home-btn" class="rail-item active" type="button">
       <svg class="icon" aria-hidden="true"><use href="#i-home"></use></svg>
       <span>学习路径</span>
+    </button>
+    <button id="review-btn" class="rail-item" type="button">
+      <svg class="icon" aria-hidden="true"><use href="#i-rotate"></use></svg>
+      <span>待复习</span><span id="rail-due" hidden></span>
     </button>
     <button id="library-btn" class="rail-item" type="button">
       <svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg>
@@ -1581,78 +82,47 @@
       <span>最近路径</span>
     </div>
     <div id="rail-paths" class="rail-paths"></div>
-    <div class="rail-footer">
-      <button id="new-path-btn" class="new-path" type="button">
-        <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>
-        <span>新建学习路径</span>
-      </button>
-    </div>
   </aside>
 
   <main class="main">
     <section id="home-view" class="view">
       <div class="home-inner">
+        <header class="desk-heading">
+          <h1>学习空间</h1>
+          <button id="new-path-btn" class="primary" type="button" aria-haspopup="dialog">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"></use></svg>新建路径
+          </button>
+        </header>
         <div class="hero">
+          <canvas id="landscape" aria-hidden="true"></canvas>
           <div class="hero-content">
-            <span class="hero-eyebrow">
-              <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-              AI Mastery Learning
-            </span>
-            <h1>学习路径<span class="accent"> · 掌握式学习</span></h1>
-            <p class="sub">选择一个路径继续，或者新建一个。AI 会拆解模块、生成可检验的知识点，并根据你的掌握度安排复习。</p>
-            <div class="hero-stats">
-              <div class="stat">
-                <div class="stat-icon indigo"><svg class="icon" aria-hidden="true"><use href="#i-book-open"></use></svg></div>
-                <div>
-                  <div class="stat-value" id="stat-paths">0</div>
-                  <div class="stat-label">学习路径</div>
-                </div>
-              </div>
-              <div class="stat">
-                <div class="stat-icon violet"><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg></div>
-                <div>
-                  <div class="stat-value" id="stat-modules">0</div>
-                  <div class="stat-label">学习模块</div>
-                </div>
-              </div>
-              <div class="stat">
-                <div class="stat-icon cyan"><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg></div>
-                <div>
-                  <div class="stat-value" id="stat-points">0</div>
-                  <div class="stat-label">知识点</div>
-                </div>
-              </div>
-              <div class="stat">
-                <div class="stat-icon amber"><svg class="icon" aria-hidden="true"><use href="#i-database"></use></svg></div>
-                <div>
-                  <div class="stat-value" id="stat-libraries">0</div>
-                  <div class="stat-label">资料库</div>
-                </div>
-              </div>
-            </div>
+            <p id="resume-label"></p>
+            <h2 id="resume-title">从一个学习目标开始</h2>
+            <p id="resume-detail">输入想学的主题，和教练一起制定大纲。</p>
+            <button type="button" id="resume-btn" class="primary"></button>
           </div>
         </div>
-
+        <div class="desk-stats">
+          <div><svg class="icon" aria-hidden="true"><use href="#i-layers"></use></svg>知识点<b id="stat-points">0</b></div>
+          <div><svg class="icon" aria-hidden="true"><use href="#i-check-circle"></use></svg>已掌握<b id="stat-mastered">0</b></div>
+          <button id="home-review" type="button"><svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>待复习<b id="stat-due">0</b><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
+        </div>
         <div class="section-head">
-          <h2>
-            <svg class="icon" aria-hidden="true"><use href="#i-grid"></use></svg>
-            我的学习路径
-            <span id="path-count" class="count-pill">0</span>
-          </h2>
-          <span class="section-note">
-            <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-            由 AI 拆解模块与知识点
-          </span>
+          <h2>我的学习路径 <span id="path-count" class="count-pill">0</span></h2>
+          <label class="path-search"><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg>
+            <input id="path-search" type="search" aria-label="搜索学习路径" placeholder="搜索路径">
+          </label>
         </div>
         <div id="path-grid" class="path-grid"></div>
-
+        <dialog id="create-path" aria-labelledby="create-title">
         <form id="path-form" class="create-card">
           <div class="create-head">
             <div class="create-icon"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></div>
             <div>
-              <h2>新建学习路径</h2>
+              <h2 id="create-title">新建学习路径</h2>
               <p>描述你想学什么，AI 会生成模块与可检验的知识点。</p>
             </div>
+            <button id="close-create" class="icon-btn" type="button" aria-label="关闭"><svg class="icon" aria-hidden="true"><use href="#i-x"></use></svg></button>
           </div>
           <div class="form-grid">
             <label class="field">
@@ -1672,7 +142,19 @@
             <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
             创建路径
           </button>
+          <p id="create-error" role="alert" hidden></p>
         </form>
+        </dialog>
+      </div>
+    </section>
+
+    <section id="review-view" class="view" hidden>
+      <div class="home-inner">
+        <header class="desk-heading">
+          <h1 tabindex="-1" id="review-title">待复习</h1>
+          <select id="review-filter" aria-label="按学习路径筛选"></select>
+        </header>
+        <div id="review-list" aria-live="polite"></div>
       </div>
     </section>
 
@@ -1751,7 +233,7 @@
               <div class="ov-stat mastered"><span class="ov-dot"></span><b id="overview-mastered">0</b><span>已掌握</span></div>
               <div class="ov-stat learning"><span class="ov-dot"></span><b id="overview-learning">0</b><span>学习中</span></div>
               <div class="ov-stat fresh"><span class="ov-dot"></span><b id="overview-new">0</b><span>未开始</span></div>
-              <div class="ov-stat due"><span class="ov-dot"></span><b id="overview-due">0</b><span>待复习</span></div>
+              <button id="path-review" type="button" class="ov-stat due"><b id="overview-due">0</b><span>待复习</span><svg class="icon" aria-hidden="true"><use href="#i-chevron-right"></use></svg></button>
             </div>
           </div>
 
@@ -1766,13 +248,6 @@
             </button>
           </div>
           <div id="modules" class="modules"></div>
-          <div id="review-panel" class="review-panel" hidden>
-            <h2>
-              <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
-              待复习
-            </h2>
-            <div id="review-list"></div>
-          </div>
         </div>
         <div id="chat-resizer" class="chat-resizer" aria-hidden="true"></div>
         <aside id="chat-stack" class="chat-stack"></aside>
@@ -1821,14 +296,14 @@
   </div>
 </dialog>
 
+<script defer src="/landscape.js"></script>
 <script src="/coach-learning.js"></script>
 <script>
   const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], outlineDraft: null };
   const $ = (id) => document.getElementById(id);
 
   const SVG_NS = "http://www.w3.org/2000/svg";
-  const CARD_COLORS = ["#5b6cff", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ec4899"];
-  const MODULE_COLORS = ["#5b6cff", "#8b5cf6", "#06b6d4", "#10b981", "#f59e0b", "#ec4899"];
+  const CARD_COLORS = ["#187566", "#486e9d", "#aa5a37", "#7564a4", "#85712d"];
   const STATUS_LABEL = { mastered: "已掌握", learning: "学习中", new: "未开始" };
   const TYPE_META = {
     memory: { label: "记忆", icon: "brain", tone: "amber" },
@@ -1934,17 +409,8 @@
     return box;
   }
 
-  function formatDate(iso) {
-    if (!iso) return "";
-    const date = new Date(iso);
-    if (Number.isNaN(date.getTime())) return "";
-    return `${date.getFullYear()}/${date.getMonth() + 1}/${date.getDate()}`;
-  }
-
-  function isDue(iso) {
-    if (!iso) return false;
-    const time = new Date(iso).getTime();
-    return Number.isFinite(time) && time <= Date.now();
+  function isDue(point) {
+    return point.mastered && Date.parse(point.reviewDueAt) <= Date.now();
   }
 
   async function api(url, options = {}) {
@@ -2005,68 +471,86 @@
     $("spinner-overlay").hidden = true;
   }
 
+  function showView(name) {
+    for (const view of ["home", "library", "path", "review"]) {
+      $(view + "-view").hidden = view !== name;
+    }
+    setRailActive(name === "path" ? "home" : name);
+  }
+
   function renderHomeStats() {
-    const paths = state.paths || [];
-    $("stat-paths").textContent = String(paths.length);
-    $("stat-modules").textContent = String(paths.reduce((sum, path) => sum + path.moduleCount, 0));
-    $("stat-points").textContent = String(paths.reduce((sum, path) => sum + path.knowledgePointCount, 0));
-    $("stat-libraries").textContent = String((state.libraries || []).length);
-    $("path-count").textContent = String(paths.length);
+    const paths = state.paths;
+    const total = (key) => paths.reduce((sum, path) => sum + path[key], 0);
+    const due = total("dueReviewCount");
+    $("stat-points").textContent = total("knowledgePointCount");
+    $("stat-mastered").textContent = total("masteredCount");
+    $("stat-due").textContent = due;
+    $("rail-due").textContent = due;
+    $("rail-due").hidden = !due;
+    $("path-count").textContent = paths.length;
+
+    const lastId = localStorage.getItem("masterypath.lastPath");
+    const path = paths.find((item) => item.id === lastId) || paths[0];
+    $("resume-label").textContent = path ? (path.id === lastId ? "上次学习" : "最近创建") : "";
+    $("resume-title").textContent = path?.topic || "从一个学习目标开始";
+    $("resume-detail").textContent = !path ? "输入想学的主题，和教练一起制定大纲。"
+      : path.knowledgePointCount ? `已掌握 ${path.masteredCount} / ${path.knowledgePointCount} 个知识点`
+      : "和教练一起制定学习大纲";
+    const button = $("resume-btn");
+    button.replaceChildren(document.createTextNode(path ? "继续学习" : "创建第一条路径"), iconEl("arrow-right"));
+    button.onclick = path ? () => openPath(path.id) : openCreatePath;
+  }
+
+  function renderPathGrid() {
+    const grid = $("path-grid");
+    grid.replaceChildren();
+    const keyword = $("path-search").value.trim().toLowerCase();
+    state.paths.forEach((path, index) => {
+      if (!path.topic.toLowerCase().includes(keyword)) return;
+      const card = el("article", "path-card");
+      card.style.setProperty("--card-accent", CARD_COLORS[index % CARD_COLORS.length]);
+      const top = el("div", "path-card-top");
+      const tile = el("span", "card-icon");
+      tile.appendChild(iconEl("book-open"));
+      top.appendChild(tile);
+      if (path.dueReviewCount) {
+        const review = el("button", "review-chip");
+        review.type = "button";
+        review.append(iconEl("clock"), document.createTextNode(`${path.dueReviewCount} 待复习`));
+        review.onclick = () => showReviews(path.id);
+        top.appendChild(review);
+      }
+      const link = el("button", "path-card-title", path.topic);
+      link.type = "button";
+      link.onclick = () => openPath(path.id);
+      card.append(top, link);
+      if (path.goal) card.appendChild(el("div", "path-card-goal", path.goal));
+      const meta = el("div", "path-card-meta");
+      const count = path.knowledgePointCount;
+      meta.append(el("span", "", count ? `${path.moduleCount} 个模块` : "待制定大纲"),
+        el("span", "", count ? `已掌握 ${path.masteredCount} / ${count}` : "制定大纲"));
+      const progress = el("progress");
+      progress.max = count || 1;
+      progress.value = path.masteredCount;
+      progress.setAttribute("aria-label", path.topic + "已掌握知识点");
+      card.append(meta, progress);
+      grid.appendChild(card);
+    });
+    if (!grid.childElementCount) {
+      grid.appendChild(state.paths.length ? emptyState("search", "没有匹配的路径", "试试更短的关键词")
+        : emptyState("book-open", "还没有学习路径", "创建路径后，可以在这里跟踪每个主题的学习进度。"));
+    }
   }
 
   async function loadPaths() {
     const paths = await api("/api/paths");
     state.paths = paths;
     renderHomeStats();
-    const grid = $("path-grid");
+    renderPathGrid();
     const rail = $("rail-paths");
-    grid.replaceChildren();
     rail.replaceChildren();
-
-    if (paths.length === 0) {
-      grid.appendChild(emptyState("book-open", "还没有学习路径", "在下方新建一个，让 AI 为你规划。"));
-      rail.appendChild(el("div", "rail-empty", "暂无路径"));
-      return;
-    }
-
-    paths.forEach((path, index) => {
-      const card = el("button", "path-card");
-      card.type = "button";
-      card.style.setProperty("--card-accent", CARD_COLORS[index % CARD_COLORS.length]);
-
-      const top = el("div", "path-card-top");
-      const iconTile = el("span", "card-icon");
-      iconTile.appendChild(iconEl("book-open"));
-      top.appendChild(iconTile);
-
-      const topRight = el("div", "path-card-top-right");
-      if (path.dueReviewCount > 0) {
-        const dot = el("span", "review-dot");
-        dot.title = `${path.dueReviewCount} 个知识点待复习`;
-        topRight.appendChild(dot);
-      }
-      const arrow = el("span", "card-arrow");
-      arrow.appendChild(iconEl("arrow-right"));
-      topRight.appendChild(arrow);
-      top.appendChild(topRight);
-      card.appendChild(top);
-
-      card.appendChild(el("div", "path-card-title", path.topic));
-      if (path.goal) card.appendChild(el("div", "path-card-goal", path.goal));
-
-      const meta = el("div", "path-card-meta");
-      meta.appendChild(metaChip("layers", `${path.moduleCount} 个模块`));
-      meta.appendChild(metaChip("check-circle", `${path.knowledgePointCount} 个知识点`));
-      if (path.dueReviewCount > 0) {
-        meta.appendChild(metaChip("clock", `${path.dueReviewCount} 待复习`, "review-chip"));
-      }
-      const created = formatDate(path.createdAt);
-      if (created) meta.appendChild(metaChip("clock", created));
-      card.appendChild(meta);
-
-      card.addEventListener("click", () => openPath(path.id));
-      grid.appendChild(card);
-
+    if (!paths.length) rail.appendChild(el("div", "rail-empty", "暂无路径"));
+    paths.forEach((path) => {
       const item = el("button", "rail-path");
       item.type = "button";
       item.appendChild(iconEl("book"));
@@ -2082,25 +566,24 @@
     });
   }
 
-  async function openPath(pathId) {
+  async function openPath(pathId, fromReviews = false) {
     closeAllCards();
     state.pathId = pathId;
     state.libraryId = null;
     const path = await api(`/api/paths/${pathId}`);
+    if (pathId !== state.pathId) return;
     state.path = path;
+    localStorage.setItem("masterypath.lastPath", pathId);
     $("path-title").textContent = path.topic;
     const goal = $("path-goal");
     goal.replaceChildren();
     goal.appendChild(iconEl("target"));
     goal.appendChild(document.createTextNode(path.goal || "未设置目标"));
     renderPathLibraries(path);
-    $("home-view").hidden = true;
-    $("library-view").hidden = true;
-    $("path-view").hidden = false;
-    $("path-body").classList.remove("chat-open");
-    setRailActive("home");
+    $("back-home").onclick = fromReviews ? () => showReviews($("review-filter").value) : showHome;
+    showView("path");
+    document.querySelector(".map-pane").scrollTop = 0;
     renderMap(path);
-    await loadReview();
     if (path.modules.length === 0) {
       loadOutlineDraft().catch(() => {});
     }
@@ -2127,6 +610,7 @@
   }
 
   function setRailActive(active) {
+    $("review-btn").classList.toggle("active", active === "review");
     $("home-btn").classList.toggle("active", active === "home");
     $("library-btn").classList.toggle("active", active === "library");
   }
@@ -2136,10 +620,7 @@
     state.pathId = null;
     state.path = null;
     state.libraryId = null;
-    $("path-view").hidden = true;
-    $("library-view").hidden = true;
-    $("home-view").hidden = false;
-    setRailActive("home");
+    showView("home");
     loadPaths().catch((error) => toast(`加载失败：${error.message}`));
     loadLibraries().catch(() => {});
   }
@@ -2149,20 +630,16 @@
     state.pathId = null;
     state.path = null;
     state.libraryId = null;
-    $("home-view").hidden = true;
-    $("path-view").hidden = true;
-    $("library-view").hidden = false;
+    showView("library");
     $("library-detail").hidden = true;
     $("library-grid").hidden = false;
     $("library-header").hidden = false;
-    setRailActive("library");
     loadLibraries().catch((error) => toast(`加载资料库失败：${error.message}`));
   }
 
   async function loadLibraries() {
     const libraries = await api("/api/libraries");
     state.libraries = libraries;
-    renderHomeStats();
     renderLibraryGrid(libraries);
     renderLibraryPicker(libraries);
   }
@@ -2175,9 +652,9 @@
       return;
     }
     libraries.forEach((library, index) => {
-      const card = el("div", "path-card library-card");
+      const card = el("article", "path-card library-card");
       card.style.setProperty("--card-accent", CARD_COLORS[index % CARD_COLORS.length]);
-      card.style.cursor = "pointer";
+
 
       const top = el("div", "path-card-top");
       const iconTile = el("span", "card-icon");
@@ -2191,12 +668,14 @@
       top.appendChild(remove);
       card.appendChild(top);
 
-      card.appendChild(el("div", "path-card-title", library.name));
+      const link = el("button", "path-card-title", library.name);
+      link.type = "button";
+      link.onclick = () => openLibrary(library);
+      card.appendChild(link);
       const meta = el("div", "path-card-meta");
       meta.appendChild(metaChip("file-text", `${library.documentCount} 份资料`));
       card.appendChild(meta);
 
-      card.addEventListener("click", () => openLibrary(library));
       grid.appendChild(card);
     });
   }
@@ -2258,7 +737,7 @@
   }
 
   function masteryClass(point) {
-    if (point.mastered || point.mastery >= 0.8) return "mastered";
+    if (point.mastered) return "mastered";
     if (point.mastery > 0) return "learning";
     return "new";
   }
@@ -2282,7 +761,7 @@
     const total = points.length;
     const mastered = points.filter((point) => masteryClass(point) === "mastered").length;
     const learning = points.filter((point) => masteryClass(point) === "learning").length;
-    const due = points.filter((point) => isDue(point.reviewDueAt)).length;
+    const due = points.filter((point) => isDue(point)).length;
     const overall = total
       ? Math.round(points.reduce((sum, point) => sum + point.mastery, 0) / total * 100)
       : 0;
@@ -2309,7 +788,7 @@
     if (!hasModules) return;
 
     path.modules.forEach((module, index) => {
-      const color = MODULE_COLORS[index % MODULE_COLORS.length];
+      const color = CARD_COLORS[index % CARD_COLORS.length];
       const card = el("div", "module");
       card.style.setProperty("--m-color", color);
 
@@ -2330,7 +809,7 @@
 
       for (const point of module.knowledgePoints) {
         const status = masteryClass(point);
-        const due = isDue(point.reviewDueAt);
+        const due = isDue(point);
         const row = el("div", "kp-row");
         const info = el("div", "kp-info");
 
@@ -2349,7 +828,9 @@
         metaRow.appendChild(el("span", "mastery-pct", `${Math.round(point.mastery * 100)}%`));
         metaRow.appendChild(el("span", `status-chip ${status}`, STATUS_LABEL[status]));
         if (due) {
-          const badge = el("span", "due-badge");
+          const badge = el("button", "due-badge");
+          badge.type = "button";
+          badge.onclick = () => showReviews(path.id);
           badge.appendChild(iconEl("clock"));
           badge.appendChild(document.createTextNode("待复习"));
           metaRow.appendChild(badge);
@@ -2357,12 +838,12 @@
         info.appendChild(metaRow);
         row.appendChild(info);
 
-        const review = status === "mastered" || due;
+        const review = point.mastered;
         const coach = el("button", `learn-btn${review ? " review" : ""}`);
         coach.type = "button";
         coach.append(iconEl(review ? "rotate" : "bot"),
           document.createTextNode(review ? "教练复习" : "教练学习"));
-        coach.addEventListener("click", () => startCoach(point.id));
+        coach.addEventListener("click", () => startCoach(point.id, due));
         row.appendChild(coach);
         card.appendChild(row);
       }
@@ -2370,29 +851,71 @@
     });
   }
 
-  async function loadReview() {
-    if (!state.pathId) return;
-    const targets = await api(`/api/paths/${state.pathId}/review`);
-    const panel = $("review-panel");
+  async function showReviews(pathId = "") {
+    closeAllCards();
+    state.pathId = null;
+    state.path = null;
+    state.libraryId = null;
+    showView("review");
+    $("review-title").focus();
+    $("review-view").scrollTop = 0;
+    $("review-list").textContent = "正在读取复习计划…";
+    const filter = $("review-filter");
+    filter.disabled = true;
+    try {
+      await loadPaths();
+      if ($("review-view").hidden) return;
+      filter.replaceChildren(new Option("全部学习路径", ""));
+      for (const path of state.paths) filter.add(new Option(path.topic, path.id));
+      filter.value = pathId;
+      filter.disabled = false;
+      await loadReviews();
+    } catch (error) {
+      $("review-list").textContent = `读取复习计划失败，${error.message}`;
+    }
+  }
+
+  async function loadReviews() {
     const list = $("review-list");
+    const selected = $("review-filter").value;
+    const paths = state.paths.filter((path) => selected ? path.id === selected : path.dueReviewCount);
+    const groups = await Promise.all(paths.map(async (path) => {
+      const points = await api(`/api/paths/${path.id}/review`);
+      return points.map((point) => ({ path, point }));
+    }));
+    if ($("review-view").hidden || selected !== $("review-filter").value) return;
+    const items = groups.flat().sort((a, b) => Date.parse(a.point.reviewDueAt) - Date.parse(b.point.reviewDueAt));
     list.replaceChildren();
-    panel.hidden = targets.length === 0;
-    for (const target of targets) {
-      const row = el("div", "review-row");
-      const info = el("div", "review-info");
-      info.appendChild(el("div", "review-title", target.title));
-      info.appendChild(el("div", "review-module", target.moduleTitle));
-      row.appendChild(info);
-
-      const status = masteryClass(target);
-      row.appendChild(el("span", `status-chip ${status}`, STATUS_LABEL[status]));
-
-      const button = el("button", "learn-btn review");
-      button.type = "button";
-      button.appendChild(iconEl("rotate"));
-      button.appendChild(document.createTextNode("教练复习"));
-      button.addEventListener("click", () => startCoach(target.knowledgePointId));
-      row.appendChild(button);
+    if (!items.length) {
+      list.appendChild(emptyState("check-circle", "当前没有到期的知识点", "掌握度达到 80% 后，首次复习安排在 1 天后。"));
+      return;
+    }
+    const dates = new Intl.DateTimeFormat("zh-CN", { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" });
+    for (const { path, point } of items) {
+      const row = el("button", "review-row");
+      row.type = "button";
+      const info = el("span", "review-info");
+      info.append(el("strong", "", point.title), el("span", "", `${path.topic} / ${point.moduleTitle}`));
+      const due = el("time", "", dates.format(new Date(point.reviewDueAt)));
+      due.dateTime = point.reviewDueAt;
+      const action = el("span", "review-start", "开始复习");
+      action.appendChild(iconEl("chevron-right"));
+      row.append(iconEl("rotate"), info, due, action);
+      row.onclick = async () => {
+        row.disabled = true;
+        try {
+          await openPath(path.id, true);
+          if (state.pathId !== path.id) return;
+          const current = state.path.modules.flatMap((module) => module.knowledgePoints)
+            .find((item) => item.id === point.knowledgePointId);
+          if (current && isDue(current)) await startCoach(current.id, true);
+          else toast("这个知识点的复习计划已更新。");
+        } catch (error) {
+          toast(`打开复习失败：${error.message}`);
+        } finally {
+          row.disabled = false;
+        }
+      };
       list.appendChild(row);
     }
   }
@@ -2656,7 +1179,6 @@
       hideOutlineDraft(false);
       state.path = path;
       renderMap(path);
-      await loadReview();
       await loadPaths();
       toast("学习路径已生成");
     } catch (error) {
@@ -2720,7 +1242,6 @@
     if (state.pathId !== pathId) return;
     state.path = path;
     renderMap(path);
-    await loadReview();
     await loadPaths();
   }
 
@@ -2820,11 +1341,18 @@
   });
 
   $("home-btn").addEventListener("click", showHome);
-  $("back-home").addEventListener("click", showHome);
-  $("new-path-btn").addEventListener("click", () => {
-    showHome();
+  function openCreatePath() {
+    $("create-error").hidden = true;
+    $("create-path").showModal();
     $("topic").focus();
-  });
+  }
+
+  $("new-path-btn").addEventListener("click", openCreatePath);
+  $("close-create").onclick = () => $("create-path").close();
+  $("path-search").oninput = renderPathGrid;
+  $("home-review").onclick = $("review-btn").onclick = () => showReviews();
+  $("path-review").onclick = () => showReviews(state.pathId);
+  $("review-filter").onchange = () => loadReviews().catch((error) => toast(error.message));
   document.querySelectorAll(".generate-btn").forEach((button) => {
     button.addEventListener("click", generateOutline);
   });
@@ -2857,6 +1385,9 @@
     event.preventDefault();
     const topic = $("topic").value.trim();
     if (!topic) return;
+    const submit = $("path-form").querySelector("button[type=submit]");
+    if (submit.disabled) return;
+    submit.disabled = true;
     const libraryIds = [...document.querySelectorAll("#path-libraries input:checked")]
       .map((input) => input.value);
     try {
@@ -2868,12 +1399,20 @@
           libraryIds
         })
       });
+      $("create-path").close();
+      $("path-search").value = "";
       $("topic").value = "";
       $("goal").value = "";
-      await loadPaths();
       await openPath(path.id);
     } catch (error) {
-      toast(`创建失败：${error.message}`);
+      if ($("create-path").open) {
+        $("create-error").hidden = false;
+        $("create-error").textContent = `创建失败：${error.message}`;
+      } else {
+        toast(`打开路径失败：${error.message}`);
+      }
+    } finally {
+      submit.disabled = false;
     }
   });
 
@@ -2887,6 +1426,7 @@
       document.documentElement.style.setProperty("--chat-width", savedWidth);
     }
     const params = new URLSearchParams(location.search);
+    if (params.get("view") === "review") return showReviews(params.get("path") || "");
     const libraryId = params.get("library");
     if (libraryId) {
       showLibraries();

@@ -19,14 +19,13 @@ public final class MasteryPolicy {
     }
 
     public static Update apply(double currentMastery, String result) {
-        return switch (result) {
-            case "correct" -> {
-                double next = Math.min(1.0, currentMastery + CORRECT_GAIN);
-                yield new Update(next, next >= PASS_THRESHOLD);
-            }
-            case "incorrect" -> new Update(
-                    Math.max(0.0, currentMastery - INCORRECT_LOSS), false);
-            default -> new Update(currentMastery, currentMastery >= PASS_THRESHOLD);
+        double next = switch (result) {
+            case "correct" -> Math.min(1.0, currentMastery + CORRECT_GAIN);
+            case "incorrect" -> Math.max(0.0, currentMastery - INCORRECT_LOSS);
+            default -> currentMastery;
         };
+        // 消除多次加减后 0.7999999999999999 这样的阈值误差。
+        next = Math.round(next * 1_000_000) / 1_000_000.0;
+        return new Update(next, next >= PASS_THRESHOLD);
     }
 }

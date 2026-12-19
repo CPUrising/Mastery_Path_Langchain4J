@@ -57,8 +57,8 @@ public class PathViewAssembler {
         int dueReviewCount = (int) ownPoints.stream()
                 .filter(point -> ReviewScheduler.isDue(point.getReviewDueAt(), now))
                 .count();
-        return viewMapper.toPathSummary(path, ownModules.size(), ownPoints.size(),
-                dueReviewCount);
+        int masteredCount = (int) ownPoints.stream().filter(KnowledgePoint::isMastered).count();
+        return viewMapper.toPathSummary(path, ownModules.size(), ownPoints.size(), masteredCount, dueReviewCount);
     }
 
     private List<PathLibraryView> librariesFor(String pathId) {

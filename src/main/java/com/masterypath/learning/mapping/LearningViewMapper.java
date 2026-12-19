@@ -61,9 +61,9 @@ public class LearningViewMapper {
     }
 
     public PathSummary toPathSummary(LearningPath path, int moduleCount, int pointCount,
-                                     int dueReviewCount) {
+                                     int masteredCount, int dueReviewCount) {
         return new PathSummary(path.getId(), path.getTopic(), path.getGoal(),
-                path.getCreatedAt(), moduleCount, pointCount, dueReviewCount);
+                path.getCreatedAt(), moduleCount, pointCount, masteredCount, dueReviewCount);
     }
 
     public MessageView toMessageView(ChatMessage message) {

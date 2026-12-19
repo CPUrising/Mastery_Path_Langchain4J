@@ -8,7 +8,7 @@ function requestCoachRun(pathId, pointId) {
   });
 }
 
-async function startCoach(pointId) {
+async function startCoach(pointId, dueReview = false) {
   const pathId = state.pathId;
   if (!pathId) return;
   const existing = state.cards.get(pointId);
@@ -23,7 +23,15 @@ async function startCoach(pointId) {
   const open = (async () => {
     try {
       const query = new URLSearchParams({ pathId, knowledgePointId: pointId });
-      const latest = await api(`/api/coach/runs/latest?${query}`);
+      let latest = await api(`/api/coach/runs/latest?${query}`);
+      if (state.pathId !== pathId) return;
+      // 上次学习可能停在已判分的回顾页。到期复习时先结算上一轮，再打开可作答的题。
+      if (dueReview && latest?.pendingAttempt) {
+        latest = await api(`/api/coach/runs/${latest.id}/advance`, { method: "POST" });
+      }
+      if (dueReview && latest && ["COMPLETED", "STOPPED", "FAILED"].includes(latest.status)) {
+        latest = null;
+      }
       if (state.pathId !== pathId) return;
       const run = latest || await requestCoachRun(pathId, pointId);
       if (state.pathId !== pathId) return;
@@ -33,7 +41,7 @@ async function startCoach(pointId) {
       $("path-body").classList.add("chat-open");
       restack();
       loadCoachHistory(card);
-      if (!latest) advanceCoach(card);
+      if (!latest && run.status === "RUNNING") advanceCoach(card);
     } catch (error) {
       toast(`打开学习教练失败：${error.message}`);
     }

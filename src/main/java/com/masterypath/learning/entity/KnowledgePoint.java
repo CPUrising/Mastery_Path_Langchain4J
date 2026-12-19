@@ -53,6 +53,11 @@ public class KnowledgePoint {
     @Column(nullable = false)
     private String updatedAt;
 
+    /** 历史数据中未掌握的知识点也可能带有排期。 */
+    public String getReviewDueAt() {
+        return mastered ? reviewDueAt : null;
+    }
+
     public static KnowledgePoint create(String moduleId, String title, String type) {
         KnowledgePoint point = new KnowledgePoint();
         point.id = UUID.randomUUID().toString();
