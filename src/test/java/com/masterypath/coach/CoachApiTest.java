@@ -29,11 +29,19 @@ import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.util.LinkedMultiValueMap;
 
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -303,6 +311,77 @@ class CoachApiTest {
         var messages = JSON.readTree(LAST_EVALUATION.get()).path("messages");
         assertThat(JSON.readTree(messages.get(1).path("content").asText()).path("type").asText())
                 .isEqualTo("short");
+    }
+
+    @Test
+    void attachmentTurnSendsDocumentAndImageAndRestoresOriginalFilesFromHistory() throws IOException {
+        PathView path = rest.postForObject("/api/paths", Map.of("topic", "附件测试"), PathView.class);
+        ModuleView module = rest.postForObject("/api/paths/" + path.id() + "/modules",
+                Map.of("title", "资料"), ModuleView.class);
+        KnowledgePointView point = rest.postForObject("/api/modules/" + module.id() + "/knowledge-points",
+                Map.of("title", "图文答疑", "type", "concept"), KnowledgePointView.class);
+        when(planner.decide(anyString())).thenReturn(choiceQuestion());
+        CoachRunView run = rest.postForObject("/api/coach/runs",
+                Map.of("pathId", path.id(), "knowledgePointId", point.id()), CoachRunView.class);
+        String chatUrl = "/api/chat/sessions/" + run.sessionId();
+        String historyUrl = "/api/sessions/" + run.sessionId() + "/messages";
+
+        assertThat(rest.postForEntity(chatUrl + "/turns", upload(bytes("不是图片"), "bad.png"), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(rest.getForObject(historyUrl, MessageView[].class)).isEmpty();
+
+        var image = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(10, 10, BufferedImage.TYPE_INT_RGB), "png", image);
+        var form = new LinkedMultiValueMap<String, Object>();
+        form.add("message", "讲讲这两份附件");
+        form.add("questionId", run.pendingQuestion().id());
+        form.add("files", resource(bytes("这是附件独有的文本"), "讲义.md"));
+        form.add("files", resource(image.toByteArray(), "截图.png"));
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        String response = rest.postForObject(chatUrl + "/turns", new HttpEntity<>(form, headers), String.class);
+        assertThat(response).contains("event:attachments", "event:done");
+        assertThat(LAST_CHAT.get()).contains("讲讲这两份附件", "这是附件独有的文本", "data:image/png;base64,")
+                .doesNotContain("\"tools\"");
+
+        MessageView[] history = rest.getForObject(historyUrl, MessageView[].class);
+        assertThat(history).hasSize(2);
+        assertThat(history[0].attachments()).hasSize(2);
+        var imageLink = history[0].attachments().get(1);
+        var downloaded = rest.getForEntity(chatUrl + "/attachments/" + imageLink.id(), byte[].class);
+        assertThat(downloaded.getHeaders().getContentType()).isEqualTo(MediaType.IMAGE_PNG);
+        assertThat(downloaded.getBody()).isEqualTo(image.toByteArray());
+        assertThat(rest.getForEntity("/api/chat/sessions/another-session/attachments/" + imageLink.id(), byte[].class)
+                .getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND);
+
+        ask(run.sessionId(), "再解释一下");
+        assertThat(LAST_CHAT.get()).contains("讲讲这两份附件", "\"tools\"")
+                .doesNotContain("这是附件独有的文本", "data:image/png;base64,");
+
+        String imageOnly = rest.postForObject(chatUrl + "/turns", upload(image.toByteArray(), "第二张.png"), String.class);
+        assertThat(imageOnly).contains("event:attachments", "event:done");
+        assertThat(LAST_CHAT.get()).contains("请解读我上传的附件", "data:image/png;base64,");
+    }
+
+    private static byte[] bytes(String text) {
+        return text.getBytes(StandardCharsets.UTF_8);
+    }
+
+    private static HttpEntity<?> upload(byte[] bytes, String filename) {
+        var form = new LinkedMultiValueMap<String, Object>();
+        form.add("files", resource(bytes, filename));
+        var headers = new HttpHeaders();
+        headers.setContentType(MediaType.MULTIPART_FORM_DATA);
+        return new HttpEntity<>(form, headers);
+    }
+
+    private static ByteArrayResource resource(byte[] bytes, String filename) {
+        return new ByteArrayResource(bytes) {
+            @Override
+            public String getFilename() {
+                return filename;
+            }
+        };
     }
 
     @Test

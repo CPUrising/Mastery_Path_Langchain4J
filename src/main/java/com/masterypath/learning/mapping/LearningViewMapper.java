@@ -1,5 +1,6 @@
 package com.masterypath.learning.mapping;
 
+import com.masterypath.learning.dto.AttachmentView;
 import com.masterypath.learning.dto.KnowledgePointView;
 import com.masterypath.learning.dto.LearningTargetView;
 import com.masterypath.learning.dto.MessageView;
@@ -66,7 +67,7 @@ public class LearningViewMapper {
                 path.getCreatedAt(), moduleCount, pointCount, masteredCount, dueReviewCount);
     }
 
-    public MessageView toMessageView(ChatMessage message) {
-        return new MessageView(message.getRole(), message.getContent(), message.getCreatedAt());
+    public MessageView toMessageView(ChatMessage message, List<AttachmentView> attachments) {
+        return new MessageView(message.getRole(), message.getContent(), message.getCreatedAt(), attachments);
     }
 }

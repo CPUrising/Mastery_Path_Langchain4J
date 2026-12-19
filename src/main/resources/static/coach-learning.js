@@ -76,6 +76,16 @@ function createCoachCard(run) {
   const actions = el("div", "coach-actions");
 
   const form = el("form", "chat-composer");
+  const selectedFiles = el("div", "coach-attachment-list");
+  selectedFiles.hidden = true;
+  selectedFiles.setAttribute("aria-label", "待发送的附件");
+  const composerRow = el("div", "coach-composer-row");
+  const fileInput = el("input");
+  fileInput.type = "file";
+  fileInput.multiple = true;
+  fileInput.accept = ".png,.jpg,.jpeg,.pdf,.txt,.md,.markdown";
+  fileInput.hidden = true;
+  const attach = iconButton("icon-btn coach-attach", "paperclip", "添加附件");
   const textarea = el("textarea");
   textarea.rows = 1;
   textarea.maxLength = 4000;
@@ -83,13 +93,26 @@ function createCoachCard(run) {
   const send = el("button", "primary chat-send");
   send.type = "submit";
   send.append(iconEl("send"), document.createTextNode("发送"));
-  form.append(textarea, send);
+  composerRow.append(attach, textarea, send);
+  form.append(fileInput, selectedFiles, composerRow);
   element.append(head, progress, timeline, actions, form);
 
   const card = {
     run, element, status, progress, timeline, steps, practice, messages, actions, textarea, send,
-    sending: false, updating: false, questionHistory: []
+    attach, selectedFiles, pendingFiles: [], sending: false, updating: false, questionHistory: []
   };
+  attach.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => {
+    addCoachAttachments(card, [...fileInput.files]);
+    fileInput.value = "";
+    textarea.focus();
+  });
+  textarea.addEventListener("paste", (event) => {
+    const images = [...(event.clipboardData?.files || [])].filter((file) => file.type.startsWith("image/"));
+    if (!images.length) return;
+    event.preventDefault();
+    addCoachAttachments(card, images);
+  });
   close.addEventListener("click", () => closeCard(card));
   form.addEventListener("submit", (event) => {
     event.preventDefault();
@@ -116,8 +139,8 @@ function renderCoachRun(card) {
   const run = card.run;
   const status = run.pendingAttempt ? "WAITING_REVIEW" : run.status;
   card.textarea.placeholder = status === "WAITING_ANSWER" && run.stepCount < run.maxSteps
-    ? "问教练，或直接说「这题太抽象，换一道有例子的」"
-    : "随时向教练提问…";
+    ? "问教练，或粘贴截图和附件一起发…"
+    : "向教练提问，支持粘贴截图…";
   card.status.className = `coach-status ${COACH_STATUS_CLASS[status]}`;
   card.status.textContent = COACH_STATUS_LABEL[status];
 
@@ -259,6 +282,7 @@ function setCoachBusy(card, busy) {
 function applyCoachRun(card, run) {
   const previous = card.run;
   if (previous.sessionId !== run.sessionId) {
+    clearCoachAttachments(card);
     card.questionHistory = [];
     card.messages.replaceChildren();
   } else if (previous.pendingQuestion && previous.pendingAttempt) {
@@ -297,8 +321,91 @@ async function updateCoach(card, path, body, restart = false) {
   return applied;
 }
 
-function appendCoachMessage(card, role, text) {
+function addCoachAttachments(card, files) {
+  if (card.sending || !files.length) return;
+  const combined = [...card.pendingFiles.map((entry) => entry.file), ...files];
+  if (combined.length > 3) return toast("每条消息最多添加 3 个附件。");
+  if (combined.some((file) => !file.size || !/\.(png|jpe?g|pdf|txt|md|markdown)$/i.test(file.name))) {
+    return toast("请选择有效的 PNG、JPG、PDF、TXT 或 Markdown 附件。");
+  }
+  if (combined.reduce((size, file) => size + file.size, 0) > 10 * 1024 * 1024) {
+    return toast("附件合计不能超过 10 MB。");
+  }
+  if (combined.some((file) => /\.(png|jpe?g)$/i.test(file.name) && file.size > 5 * 1024 * 1024)) {
+    return toast("单张图片不能超过 5 MB。");
+  }
+  for (const file of files) {
+    const image = /\.(png|jpe?g)$/i.test(file.name);
+    card.pendingFiles.push({ file, image, url: image ? URL.createObjectURL(file) : "" });
+  }
+  renderCoachAttachments(card);
+}
+
+function clearCoachAttachments(card) {
+  for (const entry of card.pendingFiles) if (entry.url) URL.revokeObjectURL(entry.url);
+  card.pendingFiles = [];
+  renderCoachAttachments(card);
+}
+
+function renderCoachAttachments(card) {
+  card.selectedFiles.replaceChildren();
+  card.selectedFiles.hidden = !card.pendingFiles.length;
+  for (const entry of card.pendingFiles) {
+    const chip = el("div", "coach-attachment");
+    chip.appendChild(attachmentPreview(entry.file.name, entry.image, entry.url));
+    const remove = iconButton("icon-btn", "x", `移除 ${entry.file.name}`);
+    remove.disabled = card.sending;
+    remove.onclick = () => {
+      if (entry.url) URL.revokeObjectURL(entry.url);
+      card.pendingFiles = card.pendingFiles.filter((file) => file !== entry);
+      renderCoachAttachments(card);
+      card.attach.focus();
+    };
+    chip.appendChild(remove);
+    card.selectedFiles.appendChild(chip);
+  }
+}
+
+function attachmentPreview(filename, image, url) {
+  const preview = el("span", "attachment-preview");
+  if (image) {
+    const thumbnail = el("img");
+    thumbnail.src = url;
+    thumbnail.alt = "";
+    preview.appendChild(thumbnail);
+  } else {
+    preview.appendChild(iconEl("file-text"));
+  }
+  const title = el("span", "", filename);
+  title.title = filename;
+  preview.appendChild(title);
+  return preview;
+}
+
+function renderMessageAttachments(container, sessionId, files) {
+  container.replaceChildren();
+  for (const file of files) {
+    const link = el("a", "coach-attachment");
+    link.href = `/api/chat/sessions/${encodeURIComponent(sessionId)}/attachments/${encodeURIComponent(file.id)}`;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.appendChild(attachmentPreview(file.filename, file.contentType.startsWith("image/"), link.href));
+    container.appendChild(link);
+  }
+}
+
+function coachMessage(role, text, sessionId, attachments = []) {
   const message = el("div", `msg ${role}`, text);
+  if (attachments.length) {
+    const list = el("div", "coach-attachment-list");
+    renderMessageAttachments(list, sessionId, attachments);
+    message.appendChild(list);
+  }
+  return message;
+}
+
+function appendCoachMessage(card, role, text) {
+  const message = coachMessage(role, text, card.run.sessionId);
   card.messages.appendChild(message);
   renderMath(message);
   message.scrollIntoView({ block: "nearest" });
@@ -313,7 +420,7 @@ async function loadCoachHistory(card) {
   if (!card.element.isConnected || endpoint !== `/api/sessions/${card.run.sessionId}`) return;
   if (messages.status === "fulfilled") {
     for (const message of messages.value.slice().reverse()) {
-      const bubble = el("div", `msg ${message.role}`, message.content);
+      const bubble = coachMessage(message.role, message.content, card.run.sessionId, message.attachments);
       card.messages.prepend(bubble);
       renderMath(bubble);
     }
@@ -328,21 +435,46 @@ async function loadCoachHistory(card) {
 
 async function sendCoachMessage(card) {
   const text = card.textarea.value.trim();
-  if (!text || card.sending) return;
+  const files = card.pendingFiles;
+  if ((!text && !files.length) || card.sending) return;
   const previous = card.run;
   card.sending = true;
   setCoachBusy(card, card.updating);
   card.send.disabled = true;
+  card.attach.disabled = true;
+  renderCoachAttachments(card);
   card.textarea.value = "";
   const user = appendCoachMessage(card, "user", text);
+  const attachmentList = el("div", "coach-attachment-list");
+  if (files.length) {
+    user.appendChild(attachmentList);
+    for (const entry of files) {
+      const preview = el("span", "coach-attachment");
+      preview.appendChild(attachmentPreview(entry.file.name, entry.image, entry.url));
+      attachmentList.appendChild(preview);
+    }
+  }
   const assistant = appendCoachMessage(card, "assistant thinking", "思考中…");
+  let attachmentsSaved = false;
   try {
-    const response = await fetch(`/api/chat/sessions/${previous.sessionId}/turns`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message: text, questionId: previous.pendingQuestion?.id ?? "" })
-    });
-    if (!response.ok || !response.body) throw new Error("请检查对话模型设置后重试。");
+    const questionId = previous.pendingQuestion?.id ?? "";
+    const request = { method: "POST" };
+    if (files.length) {
+      const form = new FormData();
+      form.append("message", text);
+      form.append("questionId", questionId);
+      for (const entry of files) form.append("files", entry.file);
+      request.body = form;
+    } else {
+      request.headers = { "Content-Type": "application/json" };
+      request.body = JSON.stringify({ message: text, questionId });
+    }
+    const response = await fetch(`/api/chat/sessions/${previous.sessionId}/turns`, request);
+    if (!response.ok || !response.body) {
+      const problem = await response.json().catch(() => null);
+      const fallback = response.status === 413 ? "附件太大，请缩小后再试。" : "发送失败，请检查对话模型设置后重试。";
+      throw new Error(problem?.message || fallback);
+    }
 
     assistant.classList.remove("thinking");
     assistant.textContent = "";
@@ -364,6 +496,10 @@ async function sendCoachMessage(card) {
           const data = lines.filter((line) => line.startsWith("data:"))
             .map((line) => line.slice(5).replace(/^ /, "")).join("\n");
           if (event === "token") assistant.textContent += data;
+          if (event === "attachments") {
+            renderMessageAttachments(attachmentList, previous.sessionId, JSON.parse(data));
+            attachmentsSaved = true;
+          }
           if (event === "coachRun") {
             const run = JSON.parse(data);
             if (run.id === card.run.id) {
@@ -383,11 +519,17 @@ async function sendCoachMessage(card) {
     } finally {
       reader.releaseLock();
     }
-    if (!completed) throw new Error("这轮对话中断了，请重试。");
+    if (!completed && !attachmentsSaved) throw new Error("这轮对话中断了，请重试。");
+    clearCoachAttachments(card);
     renderMath(assistant);
   } catch (error) {
+    if (attachmentsSaved) {
+      clearCoachAttachments(card);
+      renderMath(assistant);
+      return;
+    }
     // SSE 可能在后端换题已提交、前端收到 done 之前断开。
-    if (previous.id === card.run.id && previous.status === "WAITING_ANSWER") {
+    if (!files.length && previous.id === card.run.id && previous.status === "WAITING_ANSWER") {
       const current = await api(`/api/coach/runs/${previous.id}`).catch(() => null);
       if (current && current.pendingQuestion?.id !== previous.pendingQuestion?.id) {
         applyCoachRun(card, current);
@@ -403,6 +545,8 @@ async function sendCoachMessage(card) {
     toast(error.message);
   } finally {
     card.sending = false;
+    card.attach.disabled = false;
+    renderCoachAttachments(card);
     setCoachBusy(card, card.updating);
     card.send.disabled = false;
   }

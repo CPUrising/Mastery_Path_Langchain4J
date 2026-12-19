@@ -1,4 +1,6 @@
 package com.masterypath.learning.dto;
 
-public record MessageView(String role, String content, String createdAt) {
+import java.util.List;
+
+public record MessageView(String role, String content, String createdAt, List<AttachmentView> attachments) {
 }

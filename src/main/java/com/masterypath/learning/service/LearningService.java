@@ -19,6 +19,7 @@ import java.time.Instant;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.masterypath.learning.dto.*;
 import com.masterypath.learning.entity.*;
@@ -36,6 +37,7 @@ public class LearningService {
     private final KnowledgePointRepository knowledgePointRepository;
     private final LearningSessionRepository sessionRepository;
     private final ChatMessageRepository messageRepository;
+    private final ChatAttachmentRepository chatAttachments;
     private final QuestionRepository questionRepository;
     private final QuestionAttemptRepository attemptRepository;
     private final PathLibraryRepository pathLibraryRepository;
@@ -171,16 +173,33 @@ public class LearningService {
     @Transactional(readOnly = true)
     public List<MessageView> history(String sessionId) {
         requireSession(sessionId);
+        var attachments = chatAttachments.listMetadata(sessionId).stream()
+                .collect(Collectors.groupingBy(ChatAttachmentRepository.AttachmentSummary::getMessageId,
+                        Collectors.mapping(file -> new AttachmentView(file.getId(), file.getFilename(), file.getContentType()),
+                                Collectors.toList())));
         return messageRepository.findBySessionIdOrderByIdAsc(sessionId).stream()
-                .map(viewMapper::toMessageView)
+                .map(message -> viewMapper.toMessageView(message, attachments.getOrDefault(message.getId(), List.of())))
                 .toList();
     }
 
     /** 持久化完整聊天记录；模型上下文由 Redis ChatMemoryStore 单独维护。 */
     @Transactional
     public void recordConversationTurn(String sessionId, String question, String reply) {
-        messageRepository.save(ChatMessage.of(sessionId, "user", question));
+        recordConversationTurn(sessionId, question, reply, List.of());
+    }
+
+    @Transactional
+    public List<AttachmentView> recordConversationTurn(String sessionId, String question, String reply,
+                                                        List<ChatAttachment> attachments) {
+        ChatMessage message = messageRepository.save(ChatMessage.of(sessionId, "user", question));
+        for (int position = 0; position < attachments.size(); position++) {
+            attachments.get(position).attachTo(message, position);
+        }
+        chatAttachments.saveAll(attachments);
         messageRepository.save(ChatMessage.of(sessionId, "assistant", reply));
+        return attachments.stream()
+                .map(file -> new AttachmentView(file.getId(), file.getFilename(), file.getContentType()))
+                .toList();
     }
 
     /** 给导师的运行时上下文：路径、当前模块、当前知识点与掌握度。 */

@@ -34,7 +34,7 @@ public class CoachToolProvider implements ToolProvider {
         InvocationParameters parameters = request.invocationParameters();
         CoachService.Conversation turn = parameters.get(CONVERSATION);
         var tools = ToolProviderResult.builder();
-        if (turn.replaceableQuestionId() != null) {
+        if (turn.replaceableQuestionId() != null && !parameters.containsKey(ChatAttachmentAugmentor.ATTACHMENTS)) {
             tools.add(REPLACE, (call, memoryId) -> replace(parameters, turn, request.userMessage().singleText()),
                     ReturnBehavior.IMMEDIATE);
         }
