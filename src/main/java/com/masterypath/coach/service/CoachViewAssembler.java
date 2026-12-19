@@ -41,7 +41,7 @@ public class CoachViewAssembler {
         QuestionCard pending = question == null ? null : questionCardMapper.toCard(question);
         AttemptView attempt = question == null ? null : attemptRepository
                 .findFirstByQuestionIdOrderByIdDesc(question.getId())
-                .map(last -> new AttemptView(last.getAnswer(), last.getResult(), question.getExplanation()))
+                .map(last -> new AttemptView(last.getAnswer(), last.getResult(), last.explanationFor(question)))
                 .orElse(null);
 
         // 时间线按 step_index 升序

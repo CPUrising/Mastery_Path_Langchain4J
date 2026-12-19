@@ -12,6 +12,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Instant;
@@ -45,6 +46,7 @@ public class LearningService {
     private final PathViewAssembler pathViews;
 
     private final GraderRegistry graderRegistry;
+    private final TransactionTemplate transactions;
 
     @Transactional
     public PathView createPath(String topic, String goal) {
@@ -294,7 +296,7 @@ public class LearningService {
                     .findFirstByQuestionIdOrderByIdDesc(question.getId()).orElse(null);
             QuestionHistoryView.AttemptView attemptView = attempt == null ? null
                     : new QuestionHistoryView.AttemptView(
-                            attempt.getAnswer(), attempt.getResult(), question.getExplanation());
+                            attempt.getAnswer(), attempt.getResult(), attempt.explanationFor(question));
             history.add(new QuestionHistoryView(question.getId(), question.getType(),
                     question.getPrompt(), questionCardMapper.options(question.getOptionsJson()),
                     question.getCreatedAt(), attemptView));
@@ -302,37 +304,46 @@ public class LearningService {
         return history;
     }
 
-    @Transactional
     public AttemptResult submitAnswer(String sessionId, String questionId, String answer) {
-        Question question = questionRepository.findById(questionId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
-                        "question not found: " + questionId));
-        if (!sessionId.equals(question.getSessionId())) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "question does not belong to session: " + sessionId);
-        }
+        EvaluatedAnswer evaluated = evaluateAnswer(sessionId, questionId, answer);
+        return transactions.execute(transaction -> recordAnswer(evaluated));
+    }
 
+    public record EvaluatedAnswer(String sessionId, String questionId, String answer, GradingDecision decision) {}
+
+    // 判分可能调用远端模型，写事务在模型返回后才开始。
+    public EvaluatedAnswer evaluateAnswer(String sessionId, String questionId, String answer) {
+        Question question = requireQuestionInSession(sessionId, questionId);
+        return new EvaluatedAnswer(sessionId, questionId, answer, graderRegistry.grade(question, answer));
+    }
+
+    @Transactional
+    public AttemptResult recordAnswer(EvaluatedAnswer evaluated) {
+        String questionId = evaluated.questionId();
+        Question question = requireQuestionInSession(evaluated.sessionId(), questionId);
+        GradingDecision decision = evaluated.decision();
         KnowledgePoint knowledgePoint = question.getKnowledgePointId() == null
                 || question.getKnowledgePointId().isBlank()
                 ? null : knowledgePointRepository.findById(question.getKnowledgePointId()).orElse(null);
         if (knowledgePoint == null) {
             // 旧题没有归属时，退回会话当前绑定的知识点，并把题目补上归属。
-            String sessionPointId = requireSession(sessionId).getKnowledgePointId();
+            String sessionPointId = requireSession(evaluated.sessionId()).getKnowledgePointId();
             if (sessionPointId != null && !sessionPointId.isBlank()) {
-                question.setKnowledgePointId(sessionPointId);
-                questionRepository.save(question);
                 knowledgePoint = knowledgePointRepository.findById(sessionPointId).orElse(null);
+                if (decision.isGraded() && knowledgePoint != null) {
+                    question.setKnowledgePointId(sessionPointId);
+                    questionRepository.save(question);
+                }
             }
         }
-        GradingDecision decision = graderRegistry.grade(question, answer);
 
-        if ("ungraded".equals(decision.result())) {
+        if (!decision.isGraded()) {
             double current = knowledgePoint == null ? 0.0 : knowledgePoint.getMastery();
-            return new AttemptResult(questionId, decision.result(), false,
-                    question.getExplanation(), current);
+            return new AttemptResult(questionId, decision.result(), false, decision.reason(), current);
         }
 
-        attemptRepository.save(QuestionAttempt.of(questionId, answer, decision.result()));
+        QuestionAttempt attempt = attemptRepository.save(QuestionAttempt.of(questionId,
+                evaluated.answer(), decision.result(), decision.grader(), decision.feedback()));
 
         double masteryAfter = knowledgePoint == null ? 0.0 : knowledgePoint.getMastery();
         if (knowledgePoint != null) {
@@ -355,7 +366,14 @@ public class LearningService {
             masteryAfter = update.mastery();
         }
         return new AttemptResult(questionId, decision.result(),
-                "correct".equals(decision.result()), question.getExplanation(), masteryAfter);
+                "correct".equals(decision.result()), attempt.explanationFor(question), masteryAfter);
+    }
+
+    private Question requireQuestionInSession(String sessionId, String questionId) {
+        return questionRepository.findById(questionId)
+                .filter(question -> sessionId.equals(question.getSessionId()))
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                        "question not found in session: " + questionId));
     }
 
     private LearningPath requirePath(String pathId) {

@@ -1232,9 +1232,11 @@ body.resizing { cursor: col-resize; user-select: none; }
 .question-card .option.static { cursor: default; }
 .question-card .option.selected { border-color: var(--primary); background: var(--primary-soft); }
 .question-card .answer-input { margin-bottom: 9px; }
+.question-card textarea.answer-input { resize: vertical; }
 .question-answer { margin-top: 8px; font-size: 12.5px; color: var(--muted-text); }
 .question-result { margin-top: 10px; font-size: 13px; line-height: 1.6; }
 .question-result.correct { color: #15803d; }
+.question-result.partial { color: #a16207; }
 .question-result.incorrect { color: var(--rose); }
 .question-result.ungraded { color: #a16207; }
 

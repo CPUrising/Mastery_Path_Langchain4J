@@ -35,16 +35,27 @@ public class QuestionAttempt {
     @Column(nullable = false)
     private String grader;
 
+    private String feedback;
+
     @Column(nullable = false)
     private String createdAt;
 
     public static QuestionAttempt of(String questionId, String answer, String result) {
+        return of(questionId, answer, result, "engine", null);
+    }
+
+    public static QuestionAttempt of(String questionId, String answer, String result, String grader, String feedback) {
         QuestionAttempt attempt = new QuestionAttempt();
         attempt.questionId = questionId;
         attempt.answer = answer;
         attempt.result = result;
-        attempt.grader = "engine";
+        attempt.grader = grader;
+        attempt.feedback = feedback;
         attempt.createdAt = Instant.now().toString();
         return attempt;
+    }
+
+    public String explanationFor(Question question) {
+        return feedback == null || feedback.isBlank() ? question.getExplanation() : feedback;
     }
 }

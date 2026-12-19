@@ -13,6 +13,7 @@ import com.masterypath.learning.dto.PathView;
 import com.masterypath.learning.dto.MessageView;
 import com.masterypath.learning.dto.OptionView;
 import com.masterypath.learning.dto.QuestionDraft;
+import com.masterypath.learning.dto.QuestionHistoryView;
 import com.masterypath.learning.repository.KnowledgePointRepository;
 import com.sun.net.httpserver.HttpServer;
 
@@ -51,6 +52,8 @@ class CoachApiTest {
 
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final AtomicReference<String> LAST_CHAT = new AtomicReference<>();
+    private static final AtomicReference<String> LAST_EVALUATION = new AtomicReference<>();
+    private static final String PARTIAL_FEEDBACK = "说明了重试机制，还需要解释如何防止重复处理。";
     private static final String REQUEST_REPLACEMENT = "这题太抽象，换一道有具体数字的题";
     private static final HttpServer CHAT_MODEL = startChatModel();
 
@@ -244,6 +247,65 @@ class CoachApiTest {
     }
 
     @Test
+    void openQuestionPersistsFeedbackAndPartialProgressAfterGradeRetry() throws IOException {
+        PathView path = rest.postForObject("/api/paths", Map.of("topic", "可靠消息"), PathView.class);
+        ModuleView module = rest.postForObject("/api/paths/" + path.id() + "/modules",
+                Map.of("title", "消息消费"), ModuleView.class);
+        KnowledgePointView point = rest.postForObject("/api/modules/" + module.id() + "/knowledge-points",
+                Map.of("title", "去重", "type", "design"), KnowledgePointView.class);
+        var storedPoint = points.findById(point.id()).orElseThrow();
+        storedPoint.setMastery(0.7);
+        points.save(storedPoint);
+        when(planner.decide(anyString())).thenReturn(
+                new CoachDecision("CREATE_QUESTION", "练习", null, null, null,
+                        new QuestionDraft("open", "如何避免重复消费？", List.of(),
+                                "说明重试和去重", "参考解析"), null));
+        CoachRunView started = rest.postForObject("/api/coach/runs",
+                Map.of("pathId", path.id(), "knowledgePointId", point.id()), CoachRunView.class);
+        String runUrl = "/api/coach/runs/" + started.id();
+        String attempts = runUrl + "/questions/" + started.pendingQuestion().id() + "/attempts";
+        assertThat(started.pendingQuestion().type()).isEqualTo("open");
+
+        assertThat(rest.postForEntity(attempts, Map.of("answer", "测试无效判分"), String.class)
+                .getStatusCode()).isEqualTo(HttpStatus.UNPROCESSABLE_ENTITY);
+        assertThat(rest.getForObject(runUrl, CoachRunView.class)).isEqualTo(started);
+        assertThat(points.findById(point.id()).orElseThrow().getReviewDueAt()).isNull();
+
+        CoachRunView graded = rest.postForObject(attempts, Map.of("answer", "失败后自动重试"), CoachRunView.class);
+        assertThat(graded.status()).isEqualTo("WAITING_REVIEW");
+        assertThat(graded.pendingAttempt().result()).isEqualTo("partial");
+        assertThat(graded.pendingAttempt().explanation()).isEqualTo(PARTIAL_FEEDBACK);
+        assertThat(graded.masteryCurrent()).isEqualTo(0.75);
+        assertThat(points.findById(point.id()).orElseThrow().getReviewDueAt()).isNull();
+        assertThat(rest.getForObject("/api/sessions/" + started.sessionId() + "/questions", QuestionHistoryView[].class))
+                .extracting(QuestionHistoryView::attempt).containsExactly(graded.pendingAttempt());
+        var messages = JSON.readTree(LAST_EVALUATION.get()).path("messages");
+        assertThat(messages.size()).isEqualTo(2);
+        assertThat(JSON.readTree(messages.get(1).path("content").asText()).path("rubric").asText())
+                .isEqualTo("说明重试和去重");
+    }
+
+    @Test
+    void shortQuestionAcceptsEquivalentWordingThroughModelGrading() throws IOException {
+        PathView path = rest.postForObject("/api/paths", Map.of("topic", "集合"), PathView.class);
+        ModuleView module = rest.postForObject("/api/paths/" + path.id() + "/modules",
+                Map.of("title", "List"), ModuleView.class);
+        KnowledgePointView point = rest.postForObject("/api/modules/" + module.id() + "/knowledge-points",
+                Map.of("title", "ArrayList", "type", "concept"), KnowledgePointView.class);
+        when(planner.decide(anyString())).thenReturn(shortQuestion("ArrayList 使用什么结构存放元素？", "动态数组"));
+        CoachRunView started = rest.postForObject("/api/coach/runs",
+                Map.of("pathId", path.id(), "knowledgePointId", point.id()), CoachRunView.class);
+        CoachRunView graded = rest.postForObject("/api/coach/runs/" + started.id() + "/questions/"
+                        + started.pendingQuestion().id() + "/attempts",
+                Map.of("answer", "可扩容的数组"), CoachRunView.class);
+        assertThat(graded.pendingAttempt().result()).isEqualTo("correct");
+        assertThat(graded.masteryCurrent()).isEqualTo(0.2);
+        var messages = JSON.readTree(LAST_EVALUATION.get()).path("messages");
+        assertThat(JSON.readTree(messages.get(1).path("content").asText()).path("type").asText())
+                .isEqualTo("short");
+    }
+
+    @Test
     void masteredPointCanStillStartAReviewExercise() {
         PathView path = rest.postForObject("/api/paths", Map.of("topic", "复习加法"), PathView.class);
         ModuleView module = rest.postForObject("/api/paths/" + path.id() + "/modules",
@@ -262,8 +324,10 @@ class CoachApiTest {
         assertThat(review.pendingQuestion().prompt()).isEqualTo("九加几等于十？");
 
         String runUrl = "/api/coach/runs/" + review.id();
+        String evaluationBefore = LAST_EVALUATION.get();
         rest.postForObject(runUrl + "/questions/" + review.pendingQuestion().id() + "/attempts",
-                Map.of("answer", "1"), CoachRunView.class);
+                Map.of("answer", " 1 "), CoachRunView.class);
+        assertThat(LAST_EVALUATION.get()).isEqualTo(evaluationBefore);
         CoachRunView advanced = rest.postForObject(runUrl + "/advance", Map.of(), CoachRunView.class);
         assertThat(advanced.status()).isEqualTo("COMPLETED");
         assertThat(advanced.stopReason()).isEqualTo("已完成本轮复习。");
@@ -291,9 +355,29 @@ class CoachApiTest {
         try {
             HttpServer provider = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             provider.createContext("/v1/chat/completions", exchange -> {
-                LAST_CHAT.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
-                var request = JSON.readTree(LAST_CHAT.get());
+                String raw = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+                var request = JSON.readTree(raw);
                 var messages = request.path("messages");
+                if (!request.path("stream").asBoolean()) {
+                    LAST_EVALUATION.set(raw);
+                    var input = JSON.readTree(messages.get(1).path("content").asText());
+                    String content = switch (input.path("answer").asText()) {
+                        case "测试无效判分" -> "{\"result\":\"UNKNOWN\",\"feedback\":\"无效模型返回\"}";
+                        case "失败后自动重试" -> JSON.writeValueAsString(Map.of("result", "partial", "feedback", PARTIAL_FEEDBACK));
+                        case "可扩容的数组" -> "{\"result\":\"correct\",\"feedback\":\"表达与动态数组等价。\"}";
+                        default -> "{\"result\":\"incorrect\",\"feedback\":\"再检查一下进位步骤。\"}";
+                    };
+                    byte[] reply = JSON.writeValueAsBytes(Map.of("id", "grading", "model", "test",
+                            "choices", List.of(Map.of("index", 0, "finish_reason", "stop",
+                                    "message", Map.of("role", "assistant", "content", content)))));
+                    exchange.getResponseHeaders().set("Content-Type", "application/json");
+                    exchange.sendResponseHeaders(200, reply.length);
+                    try (var output = exchange.getResponseBody()) {
+                        output.write(reply);
+                    }
+                    return;
+                }
+                LAST_CHAT.set(raw);
                 boolean swap = request.has("tools")
                         && REQUEST_REPLACEMENT.equals(messages.get(messages.size() - 1).path("content").asText());
                 String body = swap ? """

@@ -82,24 +82,37 @@ public class CoachService {
                 .orElse(null);
     }
 
-    @Transactional
     public CoachRunView answer(String runId, String questionId, String answer) {
+        CoachRun run = requireAnswerableRun(runId, questionId);
+        if (run.getStatus() == CoachStatus.WAITING_REVIEW) return viewAssembler.assemble(run);
+
+        var evaluated = attemptRepository.existsByQuestionId(questionId) ? null
+                : learningService.evaluateAnswer(run.getSessionId(), questionId, answer);
+        return transactions.execute(transaction -> {
+            // 模型判分期间题目可能已更换或提交。以当前状态为准。
+            CoachRun current = requireAnswerableRun(runId, questionId);
+            if (current.getStatus() == CoachStatus.WAITING_ANSWER) {
+                if (evaluated != null && !attemptRepository.existsByQuestionId(questionId)) {
+                    if (!evaluated.decision().isGraded()) {
+                        throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, evaluated.decision().reason());
+                    }
+                    learningService.recordAnswer(evaluated);
+                }
+                current.setStatus(CoachStatus.WAITING_REVIEW);
+                runStore.save(current);
+            }
+            return viewAssembler.assemble(current);
+        });
+    }
+
+    private CoachRun requireAnswerableRun(String runId, String questionId) {
         CoachRun run = runStore.require(runId);
         if (!awaitsInput(run) || !Objects.equals(run.getPendingQuestionId(), questionId)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "题目已变更，请刷新教练会话。");
         }
-        if (run.getStatus() == CoachStatus.WAITING_ANSWER) {
-            if (!attemptRepository.existsByQuestionId(questionId)
-                    && "ungraded".equals(learningService.submitAnswer(run.getSessionId(), questionId, answer).result())) {
-                throw new ResponseStatusException(HttpStatus.UNPROCESSABLE_ENTITY, "这道题无法自动判分。");
-            }
-            run.setStatus(CoachStatus.WAITING_REVIEW);
-            runStore.save(run);
-        }
-        return viewAssembler.assemble(run);
+        return run;
     }
 
-    @Transactional
     public AttemptResult answerInSession(String sessionId, String questionId, String answer) {
         CoachRun run = runStore.findBySession(sessionId).orElseThrow(() ->
                 new ResponseStatusException(HttpStatus.CONFLICT, "这个会话暂无教练题目。"));

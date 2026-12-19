@@ -120,7 +120,7 @@ public class CoachContextBuilder {
                         .append("\n学习者的答案：").append(CoachText.truncate(attempt.getAnswer(), 800))
                         .append("\n判分：").append(attempt.getResult())
                         .append("\n参考答案：").append(CoachText.truncate(question.getExpectedAnswer(), 800))
-                        .append("\n题目解析：").append(CoachText.truncate(question.getExplanation(), 1200))
+                        .append("\n作答反馈：").append(CoachText.truncate(attempt.explanationFor(question), 1200))
                         .append("\n")));
         return context.toString();
     }

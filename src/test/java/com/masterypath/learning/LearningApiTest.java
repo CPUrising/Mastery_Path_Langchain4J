@@ -167,8 +167,7 @@ class LearningApiTest {
         assertThat(((Number) row.get("ease_factor")).doubleValue())
                 .isCloseTo(2.6, within(1e-9));
         assertThat(row.get("review_due_at")).isNotNull();
-        Question review = learningService.createQuestion(session.id(), "short", "2 + 2 = ?", "", "4", "");
-        learningService.submitAnswer(session.id(), review.getId(), "5");
+        learningService.submitAnswer(session.id(), question.getId(), "A");
         assertThat(jdbc.queryForObject("select review_due_at from knowledge_point where id = ?",
                 String.class, point.id())).isNull();
     }

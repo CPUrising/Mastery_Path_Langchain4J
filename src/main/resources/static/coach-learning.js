@@ -203,11 +203,13 @@ function renderCoachQuestion(card, question, attempt) {
         `判分：${coachResults[attempt.result] || attempt.result}${attempt.explanation ? "\n" + attempt.explanation : ""}`));
   } else {
     if (question.options.length === 0) {
-      const input = el("input", "answer-input");
+      const open = question.type === "open";
+      const input = el(open ? "textarea" : "input", "answer-input");
+      if (open) input.rows = 4;
       input.name = "answer";
       input.required = true;
       input.maxLength = 4000;
-      input.placeholder = "输入你的答案";
+      input.placeholder = open ? "写下你的思路，并说明理由" : "输入你的答案";
       input.setAttribute("aria-label", "练习答案");
       box.appendChild(input);
     }
@@ -230,10 +232,13 @@ function renderCoachQuestion(card, question, attempt) {
       buttons.appendChild(replace);
     }
     box.appendChild(buttons);
-    box.addEventListener("submit", (event) => {
+    box.addEventListener("submit", async (event) => {
       event.preventDefault();
       const answer = new FormData(box).get("answer")?.trim();
-      if (answer) updateCoach(card, `/questions/${question.id}/attempts`, { answer });
+      if (!answer || card.updating || card.sending) return;
+      submit.textContent = "判分中…";
+      await updateCoach(card, `/questions/${question.id}/attempts`, { answer });
+      submit.textContent = "提交答案";
     });
   }
   renderMath(box);

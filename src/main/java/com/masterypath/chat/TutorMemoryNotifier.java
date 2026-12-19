@@ -16,8 +16,8 @@ import org.springframework.stereotype.Component;
 /**
  * 把答题卡的作答事件补进导师的对话记忆。
  *
- * <p>答题卡组件直接调用判分接口，不经过模型；如果不补这条消息，
- * 模型下一轮会以为学习者还没有作答。模型自己调用 {@code gradeAnswer} 的路径
+ * <p>答题卡组件直接调用判分接口；把结果补进旧版导师的会话记忆，方便后续答疑。
+ * 由导师调用 {@code gradeAnswer} 的路径
  * 不经过这里，避免重复写入。
  */
 @Component

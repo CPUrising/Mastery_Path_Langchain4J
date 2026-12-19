@@ -20,8 +20,10 @@ public class CoachPlanner {
 
     private static final String QUESTION_FORMAT = """
             {"action":"CREATE_QUESTION","reason":"出题原因","question":{"type":"choice","prompt":"题干","options":[{"label":"A","body":"选项内容"},{"label":"B","body":"选项内容"}],"expectedAnswer":"B","explanation":"解析"}}
-            只出 choice 或 short。选择题给出 2-4 个互异选项，expectedAnswer 填正确选项的标签。
-            简答题 options 设为 []，expectedAnswer 写简短、明确的标准答案。解析写在 explanation，题干不要泄露答案。
+            只出 choice、short 或 open。选择题给出 2-4 个互异选项，expectedAnswer 填正确选项的标签。
+            简答题和开放题的 options 设为 []。简答题的 expectedAnswer 填简短、明确的参考答案。
+            需要考查论证、设计或权衡时可出 open。在题干中明确任务与约束，在 expectedAnswer 写出 2-4 条可核查的评分要点，区分核心要求与加分项，并允许合理的替代方案。
+            解析写在 explanation，题干不要泄露答案。
             """;
 
     private final ChatModel chatModel;
@@ -119,9 +121,6 @@ public class CoachPlanner {
             }
             case "CREATE_QUESTION" -> {
                 if (decision.question() == null) throw new IllegalArgumentException("CREATE_QUESTION 缺少 question");
-                if ("open".equals(decision.question().type())) {
-                    throw new IllegalArgumentException("教练练习仅支持选择题和简答题");
-                }
             }
             case "SEARCH" -> {
                 if (trim(decision.query()).isBlank()) {

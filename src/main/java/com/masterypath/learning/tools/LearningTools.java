@@ -28,11 +28,11 @@ public class LearningTools {
             """)
     public String createQuestion(
             @ToolMemoryId String sessionId,
-            @P("题型：choice 或 short") String type,
+            @P("题型：choice、short 或 open") String type,
             @P("题干") String prompt,
-            @P("选择题选项 JSON，例如 [{\"label\":\"A\",\"body\":\"...\"}]；short 题传空字符串")
+            @P("选择题选项 JSON，例如 [{\"label\":\"A\",\"body\":\"...\"}]；简答题和开放题传空字符串")
             String optionsJson,
-            @P("标准答案；选择题填选项标签，如 A") String expectedAnswer,
+            @P("选择题填正确标签；简答题填参考答案；开放题填写可核查的评分要点") String expectedAnswer,
             @P("解析") String explanation) {
         try {
             Question question = learningService.createQuestion(sessionId, type,
