@@ -6,7 +6,7 @@ MasteryPath 是一个基于 **Spring Boot + LangChain4j** 的学习系统。它�
 
 ## 功能
 
-- **AI 知识地图**：根据主题和目标生成通常 3–6 个模块、每模块 2–5 个知识点，类型分为记忆 / 流程 / 概念 / 设计。
+- **AI 知识地图**：先通过澄清问题卡了解基础与偏好，生成草稿后支持对话式修改，确认后再写入模块和可检验知识点。
 - **掌握式学习**：每个知识点维护掌握度；答对 +0.2、答错 -0.1，达到 0.8 视为掌握。
 - **复习排期**：SM-2 风格；答对按 1 天 → 6 天 → 间隔 × 难度系数推进，答错 10 分钟后快速复习，难度系数下限 1.3。
 - **AI 导师对话**：SSE 流式输出；按 session 维护上下文，自动注入当前路径、模块、知识点和掌握度。
@@ -187,7 +187,12 @@ docker compose up -d --build
 | POST | `/api/paths` | 创建学习路径 |
 | GET | `/api/paths` | 路径列表 |
 | GET | `/api/paths/{id}` | 路径详情（模块 / 知识点） |
-| POST | `/api/paths/{id}/outline/generate` | AI 生成知识地图 |
+| POST | `/api/paths/{id}/outline/generate` | 一次性生成知识地图（兼容旧接口） |
+| POST | `/api/paths/{id}/outline/draft` | 启动 / 恢复大纲草稿会话 |
+| GET | `/api/paths/{id}/outline/draft` | 获取最近一次大纲草稿 |
+| POST | `/api/outline-drafts/{id}/answers` | 提交澄清问题回答 |
+| POST | `/api/outline-drafts/{id}/revise` | 按修改意见重写草稿 |
+| POST | `/api/outline-drafts/{id}/confirm` | 确认草稿并写入学习路径 |
 | GET | `/api/paths/{id}/review` | 待复习知识点 |
 | POST | `/api/paths/{id}/sessions` | 创建 / 复用学习会话 |
 | POST | `/api/chat/sessions/{id}/turns` | 导师对话（SSE） |
@@ -216,6 +221,7 @@ SSE 事件：`token`（增量文本）、`question`（新题卡）、`done`（�
 - `chat_message`
 - `question` / `question_attempt`
 - `coach_run` / `coach_step`
+- `outline_draft_run` / `outline_draft_step`
 - `knowledge_library` / `knowledge_document` / `learning_path_library`
 
 ### Redis（模型短期记忆）
@@ -262,7 +268,7 @@ src/main/java/com/masterypath/
 │   ├── dto/         # 视图对象
 │   ├── grading/     # choice / short / open 判分策略
 │   ├── policy/      # 掌握度、复习排期
-│   ├── outline/     # AI 知识地图生成与解析
+│   ├── outline/     # AI 知识地图：草稿会话、解析与落库
 │   ├── rag/         # 文档抽取、切块、Milvus 检索
 │   ├── mapping/     # 实体 → 视图
 │   └── tools/       # 导师可调用工具

@@ -820,6 +820,146 @@
   .ov-stat.due .ov-dot { background: #ef4444; }
 
   /* outline empty */
+  /* ---------- outline draft ---------- */
+  .outline-draft { max-width: 900px; margin: 0 auto; }
+  .outline-draft-card {
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--surface);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+  }
+  .draft-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .draft-head-icon {
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #eef0ff, #f5edff);
+    color: var(--primary);
+    font-size: 20px;
+  }
+  .draft-head-copy { flex: 1; min-width: 0; }
+  .draft-head-copy h2 { margin: 0; font-size: 17px; font-weight: 750; letter-spacing: -.02em; }
+  .draft-head-copy p { margin: 2px 0 0; font-size: 12px; color: var(--muted-text); }
+  .draft-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 750;
+    white-space: nowrap;
+  }
+  .draft-status.running { color: #4f46e5; background: #eef0ff; }
+  .draft-status.waiting { color: #1d4ed8; background: #eaf0ff; }
+  .draft-status.review { color: #92400e; background: #fff4e0; }
+  .draft-status.completed { color: #047857; background: #e7f8f0; }
+  .draft-status.stopped { color: #6b7280; background: #f2f3f8; }
+  .draft-status.failed { color: #b91c1c; background: #fef2f2; }
+
+  .draft-timeline { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+  .draft-step {
+    display: flex;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fbfbfe;
+  }
+  .draft-step-icon {
+    width: 28px; height: 28px;
+    flex-shrink: 0;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    background: #eef0ff;
+    color: #4f46e5;
+    font-size: 14px;
+  }
+  .draft-step.clarify .draft-step-icon { background: #eef0ff; color: #4f46e5; }
+  .draft-step.answer .draft-step-icon { background: #e7f8f0; color: #047857; }
+  .draft-step.draft .draft-step-icon { background: #f3edff; color: #7c3aed; }
+  .draft-step.revision_request .draft-step-icon { background: #fff4e0; color: #b45309; }
+  .draft-step.revise .draft-step-icon { background: #e4f9fd; color: #0891b2; }
+  .draft-step.confirm .draft-step-icon { background: #e7f8f0; color: #047857; }
+  .draft-step.error .draft-step-icon,
+  .draft-step.stopped .draft-step-icon { background: #fef2f2; color: #b91c1c; }
+  .draft-step-body { flex: 1; min-width: 0; }
+  .draft-step-title {
+    font-size: 10.5px;
+    font-weight: 750;
+    letter-spacing: .06em;
+    color: var(--faint-text);
+  }
+  .draft-step-content {
+    margin-top: 2px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #2a2e48;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .draft-questions { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+  .draft-question {
+    border: 1px solid #dfe2fb;
+    border-radius: 13px;
+    padding: 13px 14px;
+    background: linear-gradient(135deg, #f7f8ff, #ffffff);
+  }
+  .draft-question-prompt { font-size: 14px; font-weight: 650; margin-bottom: 8px; }
+  .draft-options { display: flex; flex-direction: column; gap: 6px; }
+  .draft-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface);
+    font-size: 13.5px;
+    cursor: pointer;
+  }
+  .draft-option:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+  .draft-option input { width: auto; margin: 0; accent-color: var(--primary); }
+  .draft-custom { margin-top: 8px; padding: 9px 11px; font-size: 13px; }
+
+  .draft-plan { margin-bottom: 14px; }
+  .draft-plan-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted-text);
+  }
+  .draft-module {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
+    background: var(--surface);
+  }
+  .draft-module-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; margin-bottom: 7px; }
+  .draft-module-index {
+    padding: 2px 7px;
+    border-radius: 7px;
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    font-size: 11px;
+    font-weight: 800;
+  }
+  .draft-points { display: flex; flex-direction: column; gap: 5px; }
+  .draft-point { display: flex; align-items: center; gap: 7px; font-size: 13px; color: #2a2e48; }
+
+  .draft-revise { display: flex; flex-direction: column; gap: 8px; }
+  .draft-revise textarea { min-height: 64px; resize: vertical; font-size: 13.5px; }
+  .draft-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .draft-actions button { padding: 9px 14px; font-size: 13px; }
+  .draft-note { font-size: 12px; color: var(--muted-text); margin: 0 0 10px; }
+
   .outline-empty {
     margin-top: 30px;
     padding: 44px 30px;
@@ -1624,7 +1764,7 @@
         </div>
         <button id="generate-outline" class="primary generate-btn" type="button">
           <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-          生成学习路径
+          制定学习大纲
         </button>
       </header>
 
@@ -1650,13 +1790,14 @@
             </div>
           </div>
 
+          <div id="outline-draft" class="outline-draft" hidden></div>
           <div id="outline-empty" class="outline-empty" hidden>
             <div class="empty-mark"><svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg></div>
-            <h2>还没有学习路径</h2>
-            <p>让 AI 根据你的目标，生成模块和可检验的知识点。</p>
+            <h2>还没有学习大纲</h2>
+            <p>先让 AI 问几个问题，再和你一起制定、修改大纲。</p>
             <button id="generate-outline-empty" class="primary generate-btn" type="button">
               <svg class="icon" aria-hidden="true"><use href="#i-sparkles"></use></svg>
-              生成学习路径
+              开始制定大纲
             </button>
           </div>
           <div id="modules" class="modules"></div>
@@ -1682,7 +1823,7 @@
 <div id="toast" class="toast" hidden></div>
 
 <script>
-  const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], coachRunId: null, coachElement: null };
+  const state = { pathId: null, path: null, libraryId: null, cards: new Map(), paths: [], libraries: [], coachRunId: null, coachElement: null, outlineDraft: null };
   const $ = (id) => document.getElementById(id);
 
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -1715,6 +1856,32 @@
   const COACH_STATUS_CLASS = {
     RUNNING: "running",
     WAITING_ANSWER: "waiting",
+    COMPLETED: "completed",
+    STOPPED: "stopped",
+    FAILED: "failed"
+  };
+  const DRAFT_STEP_ICONS = {
+    CLARIFY: "help",
+    ANSWER: "check-circle",
+    DRAFT: "sparkles",
+    REVISION_REQUEST: "message",
+    REVISE: "rotate",
+    CONFIRM: "award",
+    STOPPED: "alert",
+    ERROR: "alert"
+  };
+  const DRAFT_STATUS_LABEL = {
+    RUNNING: "思考中",
+    WAITING_ANSWER: "等待回答",
+    WAITING_REVIEW: "待确认",
+    COMPLETED: "已确认",
+    STOPPED: "已取消",
+    FAILED: "出错"
+  };
+  const DRAFT_STATUS_CLASS = {
+    RUNNING: "running",
+    WAITING_ANSWER: "waiting",
+    WAITING_REVIEW: "review",
     COMPLETED: "completed",
     STOPPED: "stopped",
     FAILED: "failed"
@@ -1932,6 +2099,9 @@
     setRailActive("home");
     renderMap(path);
     await loadReview();
+    if (path.modules.length === 0) {
+      loadOutlineDraft().catch(() => {});
+    }
     loadPaths().catch(() => {});
   }
 
@@ -2130,6 +2300,9 @@
     const hasModules = path.modules.length > 0;
     $("outline-empty").hidden = hasModules;
     $("generate-outline").hidden = hasModules;
+    if (hasModules) {
+      hideOutlineDraft(false);
+    }
     renderOverview();
     if (!hasModules) return;
 
@@ -2236,19 +2409,270 @@
     }
   }
 
+  function hideOutlineDraft(showEmpty) {
+    const panel = $("outline-draft");
+    if (panel) {
+      panel.hidden = true;
+      panel.replaceChildren();
+    }
+    state.outlineDraft = null;
+    if (showEmpty && state.path && state.path.modules.length === 0) {
+      $("outline-empty").hidden = false;
+    }
+  }
+
+  async function loadOutlineDraft() {
+    if (!state.pathId) return;
+    const draft = await api(`/api/paths/${state.pathId}/outline/draft`);
+    if (draft) {
+      renderOutlineDraft(draft);
+    } else {
+      hideOutlineDraft(true);
+    }
+  }
+
   async function generateOutline() {
     if (!state.pathId) return;
-    showSpinner("正在生成学习路径…");
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    showSpinner("AI 正在准备大纲规划…");
     try {
-      const path = await api(`/api/paths/${state.pathId}/outline/generate`, { method: "POST" });
+      const draft = await api(`/api/paths/${state.pathId}/outline/draft`, { method: "POST" });
+      renderOutlineDraft(draft);
+    } catch (error) {
+      toast(`启动大纲规划失败：${error.message}`);
+    } finally {
+      hideSpinner();
+    }
+  }
+
+  function renderOutlineDraft(run) {
+    state.outlineDraft = run;
+    const panel = $("outline-draft");
+    panel.replaceChildren();
+    panel.hidden = false;
+    $("outline-empty").hidden = true;
+
+    const card = el("div", "outline-draft-card");
+    const head = el("div", "draft-head");
+    const icon = el("div", "draft-head-icon");
+    icon.appendChild(iconEl("sparkles"));
+    head.appendChild(icon);
+    const copy = el("div", "draft-head-copy");
+    copy.appendChild(el("h2", "", "AI 大纲规划"));
+    copy.appendChild(el("p", "", `步数 ${run.stepCount || 0}/${run.maxSteps || 8}`));
+    head.appendChild(copy);
+    const status = run.status || "RUNNING";
+    head.appendChild(el("span", `draft-status ${DRAFT_STATUS_CLASS[status] || "running"}`,
+      DRAFT_STATUS_LABEL[status] || status));
+    card.appendChild(head);
+
+    const timeline = el("div", "draft-timeline");
+    for (const step of (run.steps || [])) {
+      timeline.appendChild(renderDraftStep(step));
+    }
+    card.appendChild(timeline);
+
+    if (status === "WAITING_ANSWER" && (run.pendingQuestions || []).length > 0) {
+      card.appendChild(renderDraftQuestions(run));
+    }
+
+    if (run.plan) {
+      card.appendChild(renderDraftPlan(run.plan));
+    }
+
+    if (status === "WAITING_REVIEW") {
+      const revise = el("div", "draft-revise");
+      revise.appendChild(el("p", "draft-note", "哪里不满意可以直接说，AI 会按你的意见改草稿。"));
+      const textarea = el("textarea");
+      textarea.id = "draft-revise-input";
+      textarea.placeholder = "例如：把第二个模块拆细一点，删掉不重要的知识点，或者调整顺序…";
+      revise.appendChild(textarea);
+      const actions = el("div", "draft-actions");
+      const reviseBtn = el("button", "secondary", "按意见修改");
+      reviseBtn.type = "button";
+      reviseBtn.appendChild(iconEl("rotate"));
+      reviseBtn.addEventListener("click", () => reviseOutlineDraft(run));
+      actions.appendChild(reviseBtn);
+      const confirmBtn = el("button", "primary", "确认并生成路径");
+      confirmBtn.type = "button";
+      confirmBtn.appendChild(iconEl("check-circle"));
+      confirmBtn.addEventListener("click", () => confirmOutlineDraft(run));
+      actions.appendChild(confirmBtn);
+      revise.appendChild(actions);
+      card.appendChild(revise);
+    }
+
+    if (status === "FAILED" || status === "STOPPED") {
+      const actions = el("div", "draft-actions");
+      const restart = el("button", "primary", "重新开始");
+      restart.type = "button";
+      restart.appendChild(iconEl("rotate"));
+      restart.addEventListener("click", () => generateOutline());
+      actions.appendChild(restart);
+      card.appendChild(actions);
+    }
+
+    if (status === "COMPLETED") {
+      const actions = el("div", "draft-actions");
+      const open = el("button", "primary", "进入学习路径");
+      open.type = "button";
+      open.addEventListener("click", () => openPath(run.pathId));
+      actions.appendChild(open);
+      card.appendChild(actions);
+    }
+
+    panel.appendChild(card);
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  function renderDraftStep(step) {
+    const type = (step.type || "").toLowerCase();
+    const box = el("div", `draft-step ${type}`);
+    const iconWrap = el("div", "draft-step-icon");
+    iconWrap.appendChild(iconEl(DRAFT_STEP_ICONS[step.type] || "sparkles"));
+    box.appendChild(iconWrap);
+    const body = el("div", "draft-step-body");
+    body.appendChild(el("div", "draft-step-title", step.title || step.type || ""));
+    const content = el("div", "draft-step-content", step.content || "");
+    body.appendChild(content);
+    box.appendChild(body);
+    renderMath(content);
+    return box;
+  }
+
+  function renderDraftQuestions(run) {
+    const box = el("div", "draft-questions");
+    for (const question of run.pendingQuestions) {
+      const card = el("div", "draft-question");
+      card.dataset.field = question.field;
+      card.appendChild(el("div", "draft-question-prompt", question.prompt));
+      const options = question.options || [];
+      if (options.length > 0) {
+        const optionBox = el("div", "draft-options");
+        const name = `draft-${run.id}-${question.field}`;
+        for (const option of options) {
+          const label = el("label", "draft-option");
+          const radio = document.createElement("input");
+          radio.type = "radio";
+          radio.name = name;
+          radio.value = option;
+          label.appendChild(radio);
+          label.appendChild(el("span", "", option));
+          optionBox.appendChild(label);
+        }
+        card.appendChild(optionBox);
+      }
+      const input = el("input", "draft-custom");
+      input.placeholder = options.length > 0 ? "或输入你的补充…" : "输入你的回答…";
+      input.dataset.custom = "true";
+      card.appendChild(input);
+      box.appendChild(card);
+    }
+    const actions = el("div", "draft-actions");
+    const submit = el("button", "primary", "提交回答");
+    submit.type = "button";
+    submit.appendChild(iconEl("send"));
+    submit.addEventListener("click", () => submitOutlineAnswers(run));
+    actions.appendChild(submit);
+    box.appendChild(actions);
+    return box;
+  }
+
+  function renderDraftPlan(plan) {
+    const box = el("div", "draft-plan");
+    const modules = plan.modules || [];
+    const pointCount = modules.reduce((sum, m) => sum + (m.knowledgePoints || []).length, 0);
+    const head = el("div", "draft-plan-head");
+    head.appendChild(el("span", "", "大纲草稿"));
+    head.appendChild(el("span", "", `${modules.length} 个模块 · ${pointCount} 个知识点`));
+    box.appendChild(head);
+    modules.forEach((module, index) => {
+      const card = el("div", "draft-module");
+      const title = el("div", "draft-module-title");
+      title.appendChild(el("span", "draft-module-index", String(index + 1).padStart(2, "0")));
+      title.appendChild(el("span", "", module.title));
+      card.appendChild(title);
+      const points = el("div", "draft-points");
+      for (const point of (module.knowledgePoints || [])) {
+        const row = el("div", "draft-point");
+        row.appendChild(iconEl("circle"));
+        row.appendChild(el("span", "", point.title));
+        row.appendChild(typeBadge(point.type));
+        points.appendChild(row);
+      }
+      card.appendChild(points);
+      box.appendChild(card);
+    });
+    return box;
+  }
+
+  async function submitOutlineAnswers(run) {
+    const answers = {};
+    let missing = false;
+    for (const question of (run.pendingQuestions || [])) {
+      const card = document.querySelector(`.draft-question[data-field="${CSS.escape(question.field)}"]`);
+      if (!card) continue;
+      const checked = card.querySelector("input[type=radio]:checked");
+      const custom = card.querySelector("input.draft-custom");
+      const value = custom && custom.value.trim()
+        ? custom.value.trim()
+        : (checked ? checked.value : "");
+      if (!value) {
+        missing = true;
+        break;
+      }
+      answers[question.field] = value;
+    }
+    if (missing) {
+      toast("请先回答所有问题");
+      return;
+    }
+    showSpinner("AI 正在整理大纲草稿…");
+    try {
+      const updated = await api(`/api/outline-drafts/${run.id}/answers`, {
+        method: "POST",
+        body: JSON.stringify({ answers })
+      });
+      renderOutlineDraft(updated);
+    } catch (error) {
+      toast(`提交回答失败：${error.message}`);
+    } finally {
+      hideSpinner();
+    }
+  }
+
+  async function reviseOutlineDraft(run) {
+    const input = $("draft-revise-input");
+    const message = input ? input.value.trim() : "";
+    if (!message) {
+      toast("先写下你想怎么修改");
+      return;
+    }
+    showSpinner("AI 正在修改大纲…");
+    try {
+      const updated = await api(`/api/outline-drafts/${run.id}/revise`, {
+        method: "POST",
+        body: JSON.stringify({ message })
+      });
+      renderOutlineDraft(updated);
+    } catch (error) {
+      toast(`修改大纲失败：${error.message}`);
+    } finally {
+      hideSpinner();
+    }
+  }
+
+  async function confirmOutlineDraft(run) {
+    showSpinner("正在生成学习路径…");
+    try {
+      const path = await api(`/api/outline-drafts/${run.id}/confirm`, { method: "POST" });
+      hideOutlineDraft(false);
       state.path = path;
       renderMap(path);
       await loadReview();
       await loadPaths();
       toast("学习路径已生成");
     } catch (error) {
-      toast(`生成失败：${error.message}`);
+      toast(`确认大纲失败：${error.message}`);
     } finally {
       hideSpinner();
     }
@@ -2583,6 +3007,7 @@
       state.coachElement = null;
     }
     state.coachRunId = null;
+    hideOutlineDraft(false);
     $("path-body").classList.remove("chat-open");
   }
 
